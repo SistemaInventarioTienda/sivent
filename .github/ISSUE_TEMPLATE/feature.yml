@@ -1,0 +1,31 @@
+name: Propuesta de funcionalidad
+description: Una idea o mejora para SIVENT
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: ¿Qué problema resuelve?
+      description: Necesidad de la tienda o del usuario que la motiva
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Propuesta
+      description: Cómo debería funcionar
+    validations:
+      required: true
+  - type: dropdown
+    id: modulo
+    attributes:
+      label: Módulo
+      options:
+        - Inventario / Productos
+        - Ventas
+        - Compras / Proveedores
+        - Clientes / Crédito
+        - Caja
+        - Reportes
+        - Usuarios / Permisos
+        - Otro
