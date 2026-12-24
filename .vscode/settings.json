@@ -1,0 +1,20 @@
+{
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.oxc": "always"
+  },
+  "[rust]": {
+    "editor.defaultFormatter": "rust-lang.rust-analyzer"
+  },
+  "rust-analyzer.check.command": "clippy",
+  "files.watcherExclude": {
+    "**/src-tauri/target/**": true
+  },
+  "search.exclude": {
+    "**/src-tauri/target": true,
+    "**/node_modules": true
+  }
+}

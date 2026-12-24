@@ -1,0 +1,4 @@
+{
+  "*.{ts,tsx,js,jsx,json,css,html,md}": ["oxlint --fix", "oxfmt"],
+  "src-tauri/**/*.rs": ["rustfmt --edition 2024"]
+}
