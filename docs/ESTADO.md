@@ -35,16 +35,17 @@ Cero experiencia previa en Rust: aprenderlo es parte del objetivo.
 | Git               | monorepo · trunk-based: ramas `feat/fix/chore` · PR con 1 aprobación · squash merge · Conventional Commits                    |
 | Identidad         | app `SIVENT` · identifier `com.sistemainventariotienda.sivent`                                                                |
 | Repo viejo        | Es **especificación de dominio**, no código a copiar                                                                          |
+| Visibilidad       | Repo **público** (2026-12-24): Actions ilimitado, rulesets, seguridad gratis, portafolio visible                              |
 
 ## 3. Avance de infraestructura (bloques)
 
-| Bloque | Contenido                                                       | Estado                                                                                              |
-| ------ | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| 1      | Scaffold Tauri + toolchains + VS Code + repo                    | ✅ Completo (PR inicial + fixes posteriores)                                                        |
-| 2      | Capa de calidad: oxc, Vitest, test Rust, hooks                  | ✅ Completo — PR #1 mergeado                                                                        |
-| 3      | Gobernanza: templates, Dependabot, licencia, README, protección | 🟡 Código mergeado (PR #2, squash ✅); **falta configuración en GitHub y decisión público/privado** |
-| 4      | CI: `ci.yml` con checks obligatorios                            | ⬜ Pendiente                                                                                        |
-| 5      | Release: `release.yml` + walking skeleton con SQLite            | ⬜ Pendiente = aceptación final de infra                                                            |
+| Bloque | Contenido                                                       | Estado                                                                                                   |
+| ------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 1      | Scaffold Tauri + toolchains + VS Code + repo                    | ✅ Completo (PR inicial + fixes posteriores)                                                             |
+| 2      | Capa de calidad: oxc, Vitest, test Rust, hooks                  | ✅ Completo — PR #1 mergeado                                                                             |
+| 3      | Gobernanza: templates, Dependabot, licencia, README, protección | 🟡 Código mergeado (PR #2) · configuración GitHub aplicada ✅ · falta mergear rama fix + prueba de fuego |
+| 4      | CI: `ci.yml` con checks obligatorios                            | ⬜ Pendiente                                                                                             |
+| 5      | Release: `release.yml` + walking skeleton con SQLite            | ⬜ Pendiente = aceptación final de infra                                                                 |
 
 ### Hecho y verificado
 
@@ -66,6 +67,11 @@ Cero experiencia previa en Rust: aprenderlo es parte del objetivo.
 - `.github/`: template de PR, formularios de issue (bug/feature), `dependabot.yml`
   (npm + cargo + github-actions, semanal lunes, grupo de dev-deps).
 - `LICENSE` MIT + README real de setup y flujo.
+- **Configuración de GitHub aplicada el 2026-12-24 (vía API):** repo público;
+  solo squash merge + auto-delete de ramas; ruleset `proteccion-main` activo
+  (PR + 1 aprobación, dismiss stale approvals, historia lineal, sin force-push
+  ni borrado, sin bypass); Dependabot alerts + security updates; secret scanning
+  - push protection.
 - **Verificado el 2026-12-24:** `pnpm check` verde (typecheck, lint, formato, 2 tests);
   `cargo test` 1 passed; `cargo clippy --all-targets -D warnings` limpio.
 
@@ -86,43 +92,43 @@ Cero experiencia previa en Rust: aprenderlo es parte del objetivo.
 
 ## 4. Pendiente inmediato (cerrar Bloque 3)
 
+- [x] Decisión público/privado → **público** (aplicado 2026-12-24).
+- [x] Settings: solo squash merging + auto-delete de ramas.
+- [x] Ruleset `proteccion-main` activo (sin status checks aún; se conectan en Bloque 4).
+- [x] Seguridad: Dependabot alerts + security updates; secret scanning + push protection.
 - [ ] Push de `fix/edicion-rust-y-docs` (commits: fix edition + este documento) →
       PR → aprobación de un compañero → squash merge. _(La sesión de IA no tiene
       permiso de push; lo hace Yeiler.)_
-- [ ] **Decisión: repo público o privado** (ver §5).
-- [ ] Settings → General → Pull Requests: solo squash merging;
-      "Automatically delete head branches" activado. (Hoy: los 3 métodos permitidos.)
-- [ ] Protección de `main`: - Repo **público**: Ruleset `proteccion-main` (PR + 1 aprobación, dismiss stale
-      approvals, linear history, block force pushes, restrict deletions, bypass vacío). - Repo **privado** (plan free): los rulesets no están disponibles → usar
-      **branch protection rules** clásicas con el mismo efecto. - Los _status checks_ obligatorios se conectan en el Bloque 4 (antes no existen).
-- [ ] Seguridad: Dependabot alerts + security updates; secret scanning + push
-      protection (gratis solo en repo público).
 - [ ] Prueba de fuego: push directo a `main` debe ser rechazado.
 - [ ] Cada miembro: clonar y quedar desarrollando en <30 min siguiendo el README.
 
 ## 5. Decisiones abiertas
 
-1. **Público vs privado (recomendado: público).** El repo nació privado por defecto.
-   Consecuencias de privado en plan free: sin rulesets (usar branch protection),
-   2.000 min/mes de Actions con macOS a razón 10x, sin secret scanning/push protection,
-   y el portafolio no se ve. Público: minutos ilimitados, rulesets, seguridad gratis
-   y visibilidad. Si hay razón de peso para privado, se adapta el plan (ya contemplado arriba).
-2. **Rustup en todas las máquinas.** La máquina de Yeiler usa Rust de sistema de Arch
+1. **Rustup en todas las máquinas.** La máquina de Yeiler usa Rust de sistema de Arch
    (1.100.1, pacman) y **no tiene rustup**: ahí `rust-toolchain.toml` se ignora.
    Estándar del equipo: rustup (en Arch: remover el paquete `rust` e instalar rustup;
    requiere sudo). Mientras tanto, edition 2024 funciona con el Rust de sistema.
-3. **Pinear versión exacta de Rust** en `rust-toolchain.toml` al preparar el primer
+   El CI sí usa rustup (dtolnay/rust-toolchain), así que la versión queda garantizada
+   en los checks aunque alguna máquina local se desvíe.
+2. **Pinear versión exacta de Rust** en `rust-toolchain.toml` al preparar el primer
    release (hoy `stable`, aceptable en fase de aprendizaje).
 
 ## 6. Próximos bloques de infraestructura
 
-### Bloque 4 — CI (`ci.yml` en cada PR)
+### Bloque 4 — CI (`ci.yml` en cada PR) — EN CURSO
 
-- Job frontend (ubuntu): pnpm/action-setup (lee `packageManager`) + setup-node con
-  caché → `pnpm install --frozen-lockfile` → `typecheck`, `lint`, `fmt:check`, `test`.
-- Job Rust (ubuntu): dependencias webkit2gtk de Tauri → dtolnay/rust-toolchain +
-  Swatinem/rust-cache → `cargo fmt --check`, `clippy -D warnings`, `cargo test`.
-- Conectar ambos jobs como status checks obligatorios de la protección de `main`.
+- Workflow diseñado (2026-12-24): jobs `frontend` y `rust` en ubuntu, en cada PR
+  y push a `main`; concurrency con cancelación; permisos `contents: read`.
+- Job frontend: pnpm/action-setup@v6 (lee `packageManager`) + setup-node@v7
+  (lee `.nvmrc`, caché pnpm) → `install --frozen-lockfile` → typecheck, lint,
+  fmt:check, test.
+- Job Rust: deps webkit2gtk de Tauri → dtolnay/rust-toolchain@stable (rustfmt/clippy)
+  más Swatinem/rust-cache@v2 → `cargo fmt --check`, `clippy -D warnings`, `cargo test`.
+- Orden: mergear primero el fix de edition (si no, el job Rust no parsea el manifest).
+- Pendiente: PR del workflow → conectar `frontend` y `rust` como status checks
+  obligatorios del ruleset `proteccion-main`.
+- Nota: Dependabot abrió PR de TypeScript 7.1.2 (salto de major): revisarlo con
+  calma usando el CI ya activo, no auto-merge.
 
 ### Bloque 5 — Release + walking skeleton (aceptación de infra)
 
