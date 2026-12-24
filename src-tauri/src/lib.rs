@@ -12,3 +12,16 @@ pub fn run() {
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn greet_saluda_por_nombre() {
+        assert_eq!(
+            greet("SIVENT"),
+            "Hello, SIVENT! You've been greeted from Rust!"
+        );
+    }
+}
