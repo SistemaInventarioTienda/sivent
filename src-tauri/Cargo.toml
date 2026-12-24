@@ -3,7 +3,7 @@ name = "sivent"
 version = "0.1.0"
 description = "Sistema de inventario para tienda"
 authors = ["Aaron Matarrita", "Daniel Briones", "Josue Porras", "Yeiler Montes"]
-edition = "2026"
+edition = "2024"
 license = "MIT"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
