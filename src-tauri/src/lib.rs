@@ -8,6 +8,7 @@ use tauri::Manager;
 /// Estado compartido: una conexión SQLite protegida por Mutex.
 pub struct Bd(pub Mutex<rusqlite::Connection>);
 
+mod hacienda;
 mod usuarios;
 use usuarios::comandos;
 const MIGRACIONES: &[&str] = &[include_str!("db/001_usuarios.sql")];
@@ -33,7 +34,8 @@ pub fn run() {
             comandos::crear,
             comandos::editar,
             comandos::permisos,
-            comandos::cambiar_clave
+            comandos::cambiar_clave,
+            hacienda::consultar_identificacion
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

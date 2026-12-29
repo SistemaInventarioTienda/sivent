@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Eye, EyeOff, Lock, ShoppingBag, User } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@mui/material";
 import { api, mensaje, type Usuario, type Estado } from "./api";
+import { Ficha } from "./Ficha";
 
 function Clave({
   nombre,
@@ -37,8 +38,8 @@ function Clave({
   );
 }
 
-type Accion = (f: FormData) => Promise<void>;
-function Formulario({
+export type Accion = (f: FormData) => Promise<void>;
+export function Formulario({
   children,
   guardar,
   cancelar,
@@ -120,11 +121,11 @@ export function Login({ entrar }: { entrar: (estado: Estado) => void }) {
   );
 }
 
-function nueva(f: FormData) {
+export function nueva(f: FormData) {
   if (f.get("clave") !== f.get("confirmar")) throw "Las contraseñas no coinciden.";
   return String(f.get("clave"));
 }
-function Nuevas() {
+export function Nuevas() {
   return (
     <>
       <Clave nombre="clave" texto="Contraseña nueva" />
@@ -158,112 +159,6 @@ export function formato(valor: string, cedula = true) {
   return cedula
     ? n.replace(/^(\d)(\d{1,4})(\d*)$/, (_, a, b, c) => [a, b, c].filter(Boolean).join("-"))
     : n.replace(/^(\d{4})(\d+)$/, "$1-$2");
-}
-
-const campos = {
-  cedula: "Cédula",
-  nombre: "Nombre",
-  primero: "Primer Apellido",
-  segundo: "Segundo Apellido",
-  correo: "Correo",
-  telefono: "Teléfono",
-  usuario: "Nombre de Usuario",
-} as const;
-
-export function Ficha({
-  cuenta,
-  inicial = false,
-  lectura = false,
-  cerrar,
-  fin,
-}: {
-  cuenta?: Usuario;
-  inicial?: boolean;
-  lectura?: boolean;
-  cerrar?: () => void;
-  fin: () => void;
-}) {
-  const raiz = inicial || cuenta?.id === 1;
-  const guardar: Accion = async (f) => {
-    const valor = (key: string) => String(f.get(key));
-    const datos = {
-      cedula: valor("cedula").replace(/-/g, ""),
-      telefono: valor("telefono").replace(/-/g, ""),
-      nombre: valor("nombre"),
-      primero: valor("primero"),
-      segundo: valor("segundo"),
-      correo: valor("correo"),
-      usuario: valor("usuario"),
-      rol: raiz ? "Administrador" : valor("rol"),
-      activo: raiz || valor("estado") === "1",
-    };
-    if (cuenta) await api.editar(cuenta.id, datos);
-    else await api.crear(datos, nueva(f), inicial);
-    fin();
-  };
-  return (
-    <Formulario
-      guardar={lectura ? undefined : guardar}
-      cancelar={cerrar}
-      boton={inicial ? "Crear administrador" : "Guardar"}
-    >
-      <div className="rejilla">
-        {(Object.keys(campos) as (keyof typeof campos)[]).map((k) => {
-          const numero = k === "cedula" || k === "telefono";
-          const valor = cuenta?.[k] ?? "";
-          return (
-            <label key={k}>
-              {campos[k]}
-              <input
-                name={k}
-                required
-                readOnly={lectura || (k === "cedula" && !!cuenta)}
-                defaultValue={numero ? formato(valor, k === "cedula") : valor}
-                type={k === "correo" ? "email" : "text"}
-                minLength={numero ? (k === "cedula" ? 11 : 9) : 3}
-                maxLength={k === "correo" ? 100 : 50}
-                inputMode={numero ? "numeric" : undefined}
-                onChange={
-                  numero
-                    ? (e) => {
-                        e.target.value = formato(e.target.value, k === "cedula");
-                      }
-                    : undefined
-                }
-              />
-            </label>
-          );
-        })}
-        {!inicial && (
-          <>
-            <label>
-              Rol
-              <select
-                disabled={lectura || raiz}
-                name="rol"
-                defaultValue={cuenta?.rol ?? "Vendedor"}
-              >
-                <option>Vendedor</option>
-                <option>Administrador</option>
-              </select>
-            </label>
-            <label>
-              Estado
-              <select
-                disabled={lectura || raiz}
-                name="estado"
-                defaultValue={cuenta?.activo === false ? "0" : "1"}
-              >
-                <option value="1">Activo</option>
-                <option value="0">Inactivo</option>
-              </select>
-            </label>
-          </>
-        )}
-        {!cuenta && <Nuevas />}
-      </div>
-    </Formulario>
-  );
 }
 
 export type Operacion = "Agregar" | "Ver" | "Editar" | "Desactivar" | "Permisos";
