@@ -63,14 +63,16 @@ jobs:
 
       - name: Validar mensajes de commits
         if: github.event_name == 'pull_request'
+        shell: bash
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          pnpm exec commitlint \
-            --from "$BASE_SHA" \
-            --to "$HEAD_SHA" \
-            --verbose
+          git rev-list --no-merges "$BASE_SHA..$HEAD_SHA" |
+            while IFS= read -r commit; do
+              git show -s --format=%B "$commit" |
+                pnpm exec commitlint --verbose
+            done
 
       - name: Validar título del Pull Request
         if: github.event_name == 'pull_request'
