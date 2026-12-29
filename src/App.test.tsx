@@ -1,15 +1,106 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { it, expect, vi } from "vitest";
+import { invoke } from "@tauri-apps/api/core";
 import App from "./App";
 
-describe("App", () => {
-  it("Muestra el encabezado de bienvenida", () => {
-    render(<App />);
-    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
-  });
+vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+const account = {
+  id: 1,
+  username: "ana",
+  name: "Ana",
+  first_surname: "Díaz",
+  second_surname: "Pérez",
+  identification: "123456789",
+  phone: "88888888",
+  email: "ana@example.com",
+  permissions: ["Usuarios"],
+  active: true,
+  role: "Administrador",
+};
+const login = { initial: false, account: null, modules: [] };
+const session = { ...login, account, modules: ["Usuarios"] };
+const ipc = vi.mocked(invoke);
 
-  it("Tiene el campo para escribir el nombre", () => {
-    render(<App />);
-    expect(screen.getByPlaceholderText("Enter a name...")).toBeInTheDocument();
+it("offers first administrator setup when the database is empty", async () => {
+  ipc
+    .mockResolvedValueOnce({ ...login, initial: true })
+    .mockResolvedValueOnce(undefined)
+    .mockResolvedValueOnce(login);
+  render(<App />);
+  expect(await screen.findByText("Crear primer administrador")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Cédula"), {
+    target: { value: "123456789" },
   });
+  expect(screen.getByDisplayValue("1-2345-6789")).toBeInTheDocument();
+  for (const [field, value] of Object.entries({
+    Nombre: account.name,
+    "Primer Apellido": account.first_surname,
+    "Segundo Apellido": account.second_surname,
+    Teléfono: account.phone,
+    Correo: account.email,
+    "Nombre de Usuario": account.username,
+    "Contraseña nueva": "prueba",
+    "Confirmar contraseña": "distinta",
+  }))
+    fireEvent.change(screen.getByLabelText(field), { target: { value } });
+  fireEvent.click(screen.getByText("Crear administrador"));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Las contraseñas no coinciden");
+  fireEvent.change(screen.getByLabelText("Confirmar contraseña"), {
+    target: { value: "prueba" },
+  });
+  fireEvent.click(screen.getByText("Crear administrador"));
+  expect(await screen.findByText("Iniciar Sesión")).toBeInTheDocument();
+  expect(ipc).toHaveBeenCalledWith("create", {
+    initial: true,
+    password: "prueba",
+    data: expect.objectContaining({
+      identification: account.identification,
+      phone: account.phone,
+      role: "Administrador",
+      active: true,
+    }),
+  });
+});
+
+it("logs in, shows an empty home, searches users and logs out", async () => {
+  ipc
+    .mockResolvedValueOnce(login)
+    .mockResolvedValueOnce(session)
+    .mockResolvedValueOnce([account])
+    .mockResolvedValueOnce(undefined);
+  render(<App />);
+  fireEvent.change(await screen.findByLabelText("Usuario"), {
+    target: { value: "ana" },
+  });
+  fireEvent.change(screen.getByLabelText("Contraseña"), {
+    target: { value: "prueba" },
+  });
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(screen.getByText("Iniciar Sesión"));
+  const buttonText = await screen.findByRole("button", { name: "Usuarios" });
+  expect(ipc).toHaveBeenCalledWith("login", {
+    username: "ana",
+    password: "prueba",
+    remember: true,
+  });
+  expect(screen.getByRole("main")).toBeEmptyDOMElement();
+  fireEvent.click(buttonText);
+  expect(await screen.findByText("1-2345-6789")).toBeInTheDocument();
+  expect(screen.queryByLabelText("Desactivar ana")).toBeNull();
+  fireEvent.change(screen.getByLabelText("Buscar usuario"), {
+    target: { value: "otro" },
+  });
+  expect(screen.getByText("No se encontraron usuarios.")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+  expect(await screen.findByText("Iniciar Sesión")).toBeInTheDocument();
+});
+
+it("hides Users without permission", async () => {
+  ipc.mockResolvedValueOnce({
+    ...session,
+    account: { ...account, permissions: [] },
+  });
+  render(<App />);
+  await screen.findByRole("button", { name: "Inicio" });
+  expect(screen.queryByRole("button", { name: "Usuarios" })).toBeNull();
 });
