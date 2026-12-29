@@ -1,4 +1,4 @@
-use super::{AppResult, AppState, User, UserData, repository as repo};
+use super::{AppResult, AppState, User, UserData, repository as repo, session};
 use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier, password_hash::SaltString};
 use rand_core::OsRng;
 use rusqlite::Connection;
@@ -54,16 +54,8 @@ pub fn logout(db: &Connection) -> AppResult<()> {
     repo::close(db)
 }
 
-fn session(db: &Connection) -> AppResult<User> {
-    repo::current(db)?.ok_or_else(|| "Inicia sesión de nuevo.".into())
-}
-
 fn authorized(db: &Connection) -> AppResult<i64> {
-    let u = session(db)?;
-    if !u.permissions.iter().any(|p| p == "Usuarios") {
-        return Err("Sin permiso para administrar usuarios.".into());
-    }
-    Ok(u.id)
+    super::require_permission(db, "Usuarios").map_err(super::Error)
 }
 
 pub fn list(db: &Connection) -> AppResult<Vec<User>> {
