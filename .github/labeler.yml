@@ -1,0 +1,66 @@
+# Labels por tipo de cambio
+
+enhancement:
+  - head-branch: ["^feat/"]
+
+bug:
+  - head-branch: ["^fix/"]
+
+refactor:
+  - head-branch: ["^refactor/"]
+
+maintenance:
+  - head-branch: ["^chore/"]
+
+performance:
+  - head-branch: ["^perf/"]
+
+build:
+  - head-branch: ["^build/"]
+
+# Labels por rama y archivos modificados
+
+documentation:
+  - head-branch: ["^docs/"]
+  - changed-files:
+      - any-glob-to-any-file:
+          - "docs/**"
+          - "**/*.md"
+
+testing:
+  - head-branch: ["^test/"]
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.test.*"
+          - "**/*.spec.*"
+          - "src/test/**"
+          - "src-tauri/tests/**"
+
+ci:
+  - head-branch: ["^ci/"]
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/workflows/**"
+          - ".github/labeler.yml"
+
+dependencies:
+  - head-branch: ["^dependabot/"]
+  - changed-files:
+      - any-glob-to-any-file:
+          - "package.json"
+          - "pnpm-lock.yaml"
+          - "src-tauri/Cargo.toml"
+          - "src-tauri/Cargo.lock"
+
+# Labels por componente
+
+frontend:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/**"
+          - "public/**"
+
+backend:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src-tauri/**"

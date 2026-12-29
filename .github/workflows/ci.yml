@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, reopened, synchronize, edited]
   push:
     branches: [main]
 
@@ -13,11 +14,38 @@ permissions:
   contents: read
 
 jobs:
+  branch-name:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+
+    steps:
+      - name: Validar nombre de rama
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          pattern='^(feat|fix|docs|refactor|test|chore|ci|perf|build)/[a-z0-9]+(-[a-z0-9]+)*$'
+
+          if [[ "$PR_AUTHOR" == "dependabot[bot]" && "$BRANCH_NAME" == dependabot/* ]]; then
+            exit 0
+          fi
+
+          if [[ ! "$BRANCH_NAME" =~ $pattern ]]; then
+            echo "::error::El nombre de la rama no cumple con el estándar."
+            echo "Rama actual: $BRANCH_NAME"
+            echo "Ejemplo válido: feat/gestion-inventario"
+            exit 1
+          fi
+
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Instalar pnpm (lee packageManager de package.json)
         uses: pnpm/action-setup@v6
@@ -32,6 +60,24 @@ jobs:
         run: pnpm install --frozen-lockfile
         env:
           HUSKY: 0
+
+      - name: Validar mensajes de commits
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          pnpm exec commitlint \
+            --from "$BASE_SHA" \
+            --to "$HEAD_SHA" \
+            --verbose
+
+      - name: Validar título del Pull Request
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          printf '%s\n' "$PR_TITLE" | pnpm exec commitlint
 
       - name: Typecheck
         run: pnpm typecheck
