@@ -8,6 +8,7 @@ use tauri::Manager;
 /// Shared SQLite connection protected by a mutex.
 pub struct Database(pub Mutex<rusqlite::Connection>);
 
+pub mod categories;
 mod hacienda;
 mod users;
 use users::commands;
