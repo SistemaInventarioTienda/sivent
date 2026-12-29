@@ -23,23 +23,24 @@ Cero experiencia previa en Rust: aprenderlo es parte del objetivo.
 
 ## 2. Decisiones cerradas
 
-| Área              | Decisión                                                                                                                      |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Escritorio        | Tauri 2 (núcleo Rust, webview nativo por SO)                                                                                  |
-| Backend/núcleo    | Rust síncrono con `rusqlite` (sin async/tokio al inicio)                                                                      |
-| Base de datos     | SQLite embebida (archivo local; backup = copiar archivo)                                                                      |
-| Frontend          | React 19 + TypeScript estricto + Vite · MUI como única librería UI (cuando llegue la UI)                                      |
-| Sin Docker        | App de escritorio nativa + BD embebida no encajan en contenedores; Docker volverá si algún día hay servidor de sincronización |
-| Paquetería        | pnpm (único gestor), versión pineada en `packageManager` + `.npmrc`                                                           |
-| Calidad JS/TS     | oxlint + oxfmt + `tsc --noEmit` + Vitest                                                                                      |
-| Calidad Rust      | `cargo fmt` + `cargo clippy -D warnings` + `cargo test`                                                                       |
-| Pre-commit        | husky + lint-staged (globs separados: oxlint solo JS/TS)                                                                      |
-| Arquitectura Rust | comandos Tauri (IPC) → servicios (negocio) → repositorios (rusqlite) → SQLite                                                 |
-| Git               | monorepo · trunk-based: ramas `feat/fix/chore` · PR con 1 aprobación · squash merge · Conventional Commits                    |
-| Identidad         | app `SIVENT` · identifier `com.sistemainventariotienda.sivent`                                                                |
-| Repo viejo        | Es **especificación de dominio**, no código a copiar                                                                          |
-| Visibilidad       | Repo **público** (2026-12-24): Actions ilimitado, rulesets, seguridad gratis, portafolio visible                              |
-| CI                | GitHub Actions: jobs `frontend` y `rust` obligatorios en cada PR (2026-12-28)                                                 |
+| Área              | Decisión                                                                                                                         |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Escritorio        | Tauri 2 (núcleo Rust, webview nativo por SO)                                                                                     |
+| Backend/núcleo    | Rust síncrono con `rusqlite` (sin async/tokio al inicio)                                                                         |
+| Base de datos     | SQLite embebida (archivo local; backup = copiar archivo)                                                                         |
+| Frontend          | React 19 + TypeScript estricto + Vite · MUI como única librería UI (cuando llegue la UI)                                         |
+| Sin Docker        | App de escritorio nativa + BD embebida no encajan en contenedores; Docker volverá si algún día hay servidor de sincronización    |
+| Paquetería        | pnpm (único gestor), versión pineada en `packageManager` + `.npmrc`                                                              |
+| Calidad JS/TS     | oxlint + oxfmt + `tsc --noEmit` + Vitest                                                                                         |
+| Calidad Rust      | `cargo fmt` + `cargo clippy -D warnings` + `cargo test`                                                                          |
+| Pre-commit        | husky + lint-staged (globs separados: oxlint solo JS/TS)                                                                         |
+| Arquitectura Rust | comandos Tauri (IPC) → servicios (negocio) → repositorios (rusqlite) → SQLite                                                    |
+| Git               | monorepo · trunk-based: ramas `feat/fix/chore` · PR con 1 aprobación · squash merge · Conventional Commits                       |
+| Identidad         | app `SIVENT` · identifier `com.sistemainventariotienda.sivent`                                                                   |
+| Repo viejo        | Es **especificación de dominio**, no código a copiar                                                                             |
+| Visibilidad       | Repo **público** (2026-12-24): Actions ilimitado, rulesets, seguridad gratis, portafolio visible                                 |
+| CI                | GitHub Actions: jobs `frontend` y `rust` obligatorios en cada PR (2026-12-28)                                                    |
+| BD (detalle)      | `rusqlite` bundled · `Mutex<Connection>` · WAL + foreign_keys · migraciones por `user_version` · argon2id · sin JWT (2026-12-28) |
 
 ## 3. Avance de infraestructura (bloques)
 
@@ -127,10 +128,6 @@ git reset --hard origin/main
    SINPE en el total del cierre, arqueo en el MVP, ventanas de tiempo (8 d/30 min/24 h),
    pago mixto, límite de crédito, modelo de permisos, fase de Hacienda y correos,
    marcado de proforma convertida, tipos de movimiento del kardex.
-4. **Módulo de usuarios (primer módulo propuesto):** 6 decisiones técnicas pendientes
-   de OK — orden infra→usuarios · migraciones (`PRAGMA user_version` a mano vs
-   `refinery`) · hash (argon2id vs bcrypt) · "recordarme" fuera del MVP · bootstrap
-   del primer admin por asistente de primera ejecución · permisos booleanos por usuario.
 
 ## 6. Bloques de infraestructura restantes
 
@@ -167,7 +164,7 @@ git reset --hard origin/main
   U1 cimiento de BD (rusqlite bundled, `Mutex<Connection>`, pragmas WAL/FK, runner de
   migraciones, tests en memoria) · U2 esquema y lógica de usuarios (argon2, validaciones
   CR, repositorio+servicios) · U3 comandos Tauri + sesión + bootstrap del primer admin ·
-  U4 pantallas (login, lista, registro). Pendiente de las 6 decisiones de §5.
+  U4 pantallas (login, lista, registro). Decisiones cerradas el 2026-12-28 (§2).
 - **MVP:** usuarios/roles/permisos por módulo · productos/categorías/subcategorías +
   código de barras · venta contado + kardex · cierre de caja.
 - **Fase 2:** proveedores + compras · clientes + crédito · proformas.
