@@ -12,8 +12,16 @@ permissions:
 jobs:
   assign:
     if: >
-      github.event.action == 'opened' &&
-      github.event.pull_request.user.type == 'User'
+      (
+        github.event.action == 'opened' ||
+        github.event.action == 'edited' ||
+        github.event.action == 'reopened'
+      ) &&
+      github.event.pull_request.user.type == 'User' &&
+      !contains(
+        github.event.pull_request.assignees.*.login,
+        github.event.pull_request.user.login
+      )
 
     runs-on: ubuntu-latest
     timeout-minutes: 2
