@@ -1,9 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { extname } from "node:path";
 
-const limite = 300;
-const excluidos = new Set([".github", "docs", ".vscode"]);
-const extensiones = new Set([
+const limit = 300;
+const excluded = new Set([".github", "docs", ".vscode"]);
+const extensions = new Set([
   ".ts",
   ".tsx",
   ".js",
@@ -17,7 +17,7 @@ const extensiones = new Set([
 ]);
 
 try {
-  const archivos = execFileSync(
+  const files = execFileSync(
     "git",
     ["diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"],
     {
@@ -26,25 +26,23 @@ try {
   )
     .split("\0")
     .filter(
-      (archivo) =>
-        !excluidos.has(archivo.split("/")[0]) && extensiones.has(extname(archivo).toLowerCase()),
+      (file) => !excluded.has(file.split("/")[0]) && extensions.has(extname(file).toLowerCase()),
     );
 
-  let errores = false;
-  for (const archivo of archivos) {
-    const contenido = execFileSync("git", ["show", `:${archivo}`], { encoding: "utf8" });
-    const lineas =
-      contenido === "" ? 0 : contenido.split("\n").length - Number(contenido.endsWith("\n"));
-    if (lineas > limite) {
-      console.error(`${archivo}: ${lineas} líneas (máximo: ${limite}).`);
-      errores = true;
+  let errors = false;
+  for (const file of files) {
+    const content = execFileSync("git", ["show", `:${file}`], { encoding: "utf8" });
+    const lines = content === "" ? 0 : content.split("\n").length - Number(content.endsWith("\n"));
+    if (lines > limit) {
+      console.error(`${file}: ${lines} lines (maximum: ${limit}).`);
+      errors = true;
     }
   }
-  if (errores) {
-    console.error("Divide los archivos que superan el límite antes de hacer el commit.");
+  if (errors) {
+    console.error("Split files exceeding the limit before committing.");
     process.exitCode = 1;
   }
 } catch (error) {
-  console.error("No se pudieron validar los archivos preparados:", error.message);
+  console.error("Could not validate staged files:", error.message);
   process.exitCode = 1;
 }

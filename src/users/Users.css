@@ -1,0 +1,80 @@
+.table-container {
+  overflow: auto;
+  margin-bottom: 18px;
+  border-radius: 12px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 13px;
+}
+td,
+th {
+  padding: 12px 8px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+th,
+td:last-child {
+  background: #eef1f8;
+  color: var(--navy);
+}
+th button.icon {
+  font-weight: 600;
+  font-size: 13px;
+  padding: 0;
+}
+td:last-child,
+th:last-child {
+  position: sticky;
+  right: 0;
+}
+td:last-child {
+  background: white;
+}
+tr:hover td {
+  background: #f5f7fa;
+}
+.actions {
+  gap: 2px;
+}
+.active,
+.inactive {
+  font-size: 12px;
+  border-radius: 20px;
+  padding: 4px 10px;
+  color: #248134;
+  background: #e8f5e9;
+}
+.inactive {
+  color: #c62828;
+  background: #ffebee;
+}
+body .MuiDialog-paper {
+  border-radius: 16px;
+  font-family: Poppins, sans-serif;
+}
+body .MuiDialogTitle-root {
+  font:
+    600 20px Poppins,
+    sans-serif;
+  color: var(--navy);
+}
+@media (max-width: 620px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .row .field {
+    width: 100%;
+  }
+  .compact aside {
+    width: 66px;
+  }
+  .users-page {
+    margin: 10px;
+  }
+  .login-card h1 {
+    font-size: 25px;
+  }
+}

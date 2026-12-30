@@ -5,13 +5,16 @@ use std::sync::Mutex;
 use db::{conexion, migraciones};
 use tauri::Manager;
 
-/// Estado compartido: una conexión SQLite protegida por Mutex.
-pub struct Bd(pub Mutex<rusqlite::Connection>);
+/// Shared SQLite connection protected by a mutex.
+pub struct Database(pub Mutex<rusqlite::Connection>);
 
 mod hacienda;
-mod usuarios;
-use usuarios::comandos;
-const MIGRACIONES: &[&str] = &[include_str!("db/001_usuarios.sql")];
+mod users;
+use users::commands;
+const MIGRATIONS: &[&str] = &[
+    include_str!("db/001_users.sql"),
+    include_str!("db/002_english_schema.sql"),
+];
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -21,21 +24,21 @@ pub fn run() {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
             let mut conn = conexion::abrir(&dir.join(conexion::NOMBRE_BD))?;
-            migraciones::ejecutar(&mut conn, MIGRACIONES)?;
-            usuarios::restaurar(&conn)?;
-            app.manage(Bd(Mutex::new(conn)));
+            migraciones::ejecutar(&mut conn, MIGRATIONS)?;
+            users::restore(&conn)?;
+            app.manage(Database(Mutex::new(conn)));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            comandos::estado,
-            comandos::login,
-            comandos::salir,
-            comandos::listar,
-            comandos::crear,
-            comandos::editar,
-            comandos::permisos,
-            comandos::cambiar_clave,
-            hacienda::consultar_identificacion
+            commands::state,
+            commands::login,
+            commands::logout,
+            commands::list,
+            commands::create,
+            commands::edit,
+            commands::permissions,
+            commands::change_password,
+            hacienda::lookup_identification
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

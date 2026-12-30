@@ -1,10 +1,10 @@
 :root {
   font-family: Poppins, sans-serif;
   color: #151528;
-  --azul: #05004e;
-  --fondo: #f5f7fa;
-  background: var(--fondo);
-  accent-color: var(--azul);
+  --navy: #05004e;
+  --background: #f5f7fa;
+  background: var(--background);
+  accent-color: var(--navy);
 }
 * {
   box-sizing: border-box;
@@ -18,19 +18,19 @@ select {
   font: inherit;
 }
 button,
-.acciones,
+.actions,
 header,
-.fila,
+.row,
 footer,
 aside strong,
-.campo,
-.recordar {
+.field,
+.remember {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 button {
-  background: var(--azul);
+  background: var(--navy);
   color: white;
   border: 0;
   border-radius: 8px;
@@ -46,19 +46,19 @@ button:disabled {
   opacity: 0.5;
   cursor: default;
 }
-.icono,
-.secundario {
+.icon,
+.secondary {
   background: transparent;
-  color: var(--azul);
+  color: var(--navy);
 }
-.icono {
+.icon {
   padding: 4px;
 }
-.icono:hover,
-.secundario:hover {
+.icon:hover,
+.secondary:hover {
   background: #eef1f8;
 }
-.centro {
+.center {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -66,49 +66,49 @@ button:disabled {
   min-height: 100vh;
   padding: 16px;
 }
-.tarjeta {
+.card {
   background: white;
   border-radius: 16px;
   box-shadow: 0 4px 12px #0001;
   padding: 16px;
 }
-.acceso {
+.login-card {
   width: min(400px, 100%);
   min-height: 400px;
-  color: var(--azul);
+  color: var(--navy);
   text-align: center;
 }
 h1 {
-  color: var(--azul);
+  color: var(--navy);
   font-size: 24px;
   margin: 0;
   font-weight: 600;
 }
-.acceso h1 {
+.login-card h1 {
   font-size: 30px;
   margin: 4px 0 24px;
   font-weight: 700;
 }
-.registro {
+.registration {
   width: min(650px, 100%);
   padding: 24px;
 }
-.registro h1 {
+.registration h1 {
   margin-bottom: 18px;
 }
 form {
   display: grid;
   gap: 16px;
 }
-.acceso form {
+.login-card form {
   gap: 22px;
 }
-.acceso button[type="submit"] {
+.login-card button[type="submit"] {
   width: 100%;
   border-radius: 16px;
   font-size: 16px;
 }
-.recordar {
+.remember {
   border-top: 1px solid #ccc;
   padding-top: 16px;
   color: black;
@@ -119,7 +119,7 @@ select {
   border: 1px solid #ccc;
   border-radius: 10px;
   padding: 10px 12px;
-  background: var(--fondo);
+  background: var(--background);
   color: inherit;
 }
 input:read-only:not([type="checkbox"]) {
@@ -135,36 +135,36 @@ input:focus,
 select:focus {
   outline: 2px solid #05004e44;
 }
-.campo {
+.field {
   position: relative;
-  color: var(--azul);
+  color: var(--navy);
 }
-.campo > svg {
+.field > svg {
   position: absolute;
   left: 12px;
   pointer-events: none;
 }
-.campo .icono {
+.field .icon {
   position: absolute;
   right: 10px;
 }
-.campo input:not([type="checkbox"]) {
+.field input:not([type="checkbox"]) {
   padding: 12px 40px;
   border-radius: 16px;
-  border-color: var(--azul);
+  border-color: var(--navy);
   color: black;
 }
-.rejilla {
+.grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   font-size: 14px;
 }
-.rejilla label > input:not([type="checkbox"]),
-.rejilla select {
+.grid label > input:not([type="checkbox"]),
+.grid select {
   margin-top: 4px;
 }
-.rejilla .campo {
+.grid .field {
   align-self: end;
 }
 [role="alert"] {
@@ -174,12 +174,12 @@ select:focus {
 footer {
   justify-content: flex-end;
 }
-.aplicacion {
+.application {
   display: flex;
   min-height: 100vh;
 }
 aside {
-  background: var(--azul);
+  background: var(--navy);
   color: white;
   flex: none;
   width: 280px;
@@ -206,21 +206,21 @@ aside button[aria-current="true"] {
 aside button:last-child {
   margin-top: auto;
 }
-.compacta aside {
+.compact aside {
   width: 100px;
 }
-.compacta aside button {
+.compact aside button {
   justify-content: center;
 }
-.compacta aside span {
+.compact aside span {
   display: none;
 }
-.principal {
+.main-content {
   min-width: 0;
   flex: 1;
 }
 header,
-.fila {
+.row {
   justify-content: space-between;
 }
 header {
@@ -232,102 +232,22 @@ header button:first-child {
   padding: 8px;
   border-radius: 16px;
 }
-.usuarios {
+.users-page {
   margin: 20px;
   font-size: 14px;
   min-height: calc(100vh - 120px);
 }
-.fila {
+.row {
   margin-bottom: 20px;
   flex-wrap: wrap;
 }
-.fila p {
+.row p {
   margin: 4px 0 0;
   color: #6b7280;
 }
-.fila select {
+.row select {
   width: auto;
 }
-.fila .campo {
+.row .field {
   width: 50%;
-}
-.tabla {
-  overflow: auto;
-  margin-bottom: 18px;
-  border-radius: 12px;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-  white-space: nowrap;
-  font-size: 13px;
-}
-td,
-th {
-  padding: 12px 8px;
-  text-align: left;
-  border-bottom: 1px solid #eee;
-}
-th,
-td:last-child {
-  background: #eef1f8;
-  color: var(--azul);
-}
-th button.icono {
-  font-weight: 600;
-  font-size: 13px;
-  padding: 0;
-}
-td:last-child,
-th:last-child {
-  position: sticky;
-  right: 0;
-}
-td:last-child {
-  background: white;
-}
-tr:hover td {
-  background: #f5f7fa;
-}
-.acciones {
-  gap: 2px;
-}
-.activo,
-.inactivo {
-  font-size: 12px;
-  border-radius: 20px;
-  padding: 4px 10px;
-  color: #248134;
-  background: #e8f5e9;
-}
-.inactivo {
-  color: #c62828;
-  background: #ffebee;
-}
-body .MuiDialog-paper {
-  border-radius: 16px;
-  font-family: Poppins, sans-serif;
-}
-body .MuiDialogTitle-root {
-  font:
-    600 20px Poppins,
-    sans-serif;
-  color: var(--azul);
-}
-@media (max-width: 620px) {
-  .rejilla {
-    grid-template-columns: 1fr;
-  }
-  .fila .campo {
-    width: 100%;
-  }
-  .compacta aside {
-    width: 66px;
-  }
-  .usuarios {
-    margin: 10px;
-  }
-  .acceso h1 {
-    font-size: 25px;
-  }
 }

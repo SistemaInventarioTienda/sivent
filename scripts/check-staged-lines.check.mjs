@@ -8,33 +8,33 @@ import assert from "node:assert/strict";
 
 const script = fileURLToPath(new URL("./check-staged-lines.mjs", import.meta.url));
 
-test("valida el contenido preparado, el límite y las eliminaciones", () => {
-  const dir = mkdtempSync(join(tmpdir(), "sivent-lineas-"));
+test("checks staged content, the limit, and deletions", () => {
+  const dir = mkdtempSync(join(tmpdir(), "sivent-lines-"));
   const env = { ...process.env };
   delete env.GIT_DIR;
   delete env.GIT_WORK_TREE;
   delete env.GIT_INDEX_FILE;
   const git = (...args) => execFileSync("git", args, { cwd: dir, env, stdio: "pipe" });
-  const validar = () => spawnSync(process.execPath, [script], { cwd: dir, env, encoding: "utf8" });
+  const validate = () => spawnSync(process.execPath, [script], { cwd: dir, env, encoding: "utf8" });
 
   try {
     git("init");
-    writeFileSync(join(dir, "ejemplo.ts"), "línea\n".repeat(300));
-    git("add", "ejemplo.ts");
-    writeFileSync(join(dir, "ejemplo.ts"), "línea\n".repeat(301));
-    assert.equal(validar().status, 0, "usa el índice y acepta 300 líneas");
-    git("add", "ejemplo.ts");
-    const resultado = validar();
-    assert.equal(resultado.status, 1);
-    assert.match(resultado.stderr, /ejemplo\.ts: 301 líneas/);
-    git("rm", "--cached", "ejemplo.ts");
-    assert.equal(validar().status, 0);
-    for (const carpeta of [".github", "docs", ".vscode"]) {
-      mkdirSync(join(dir, carpeta));
-      writeFileSync(join(dir, carpeta, "ejemplo.js"), "línea\n".repeat(301));
-      git("add", `${carpeta}/ejemplo.js`);
+    writeFileSync(join(dir, "example.ts"), "line\n".repeat(300));
+    git("add", "example.ts");
+    writeFileSync(join(dir, "example.ts"), "line\n".repeat(301));
+    assert.equal(validate().status, 0, "uses the index and accepts 300 lines");
+    git("add", "example.ts");
+    const result = validate();
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /example\.ts: 301 lines/);
+    git("rm", "--cached", "example.ts");
+    assert.equal(validate().status, 0);
+    for (const folder of [".github", "docs", ".vscode"]) {
+      mkdirSync(join(dir, folder));
+      writeFileSync(join(dir, folder, "example.js"), "line\n".repeat(301));
+      git("add", `${folder}/example.js`);
     }
-    assert.equal(validar().status, 0, "excluye las carpetas de documentación y configuración");
+    assert.equal(validate().status, 0, "excludes documentation and configuration directories");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

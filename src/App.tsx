@@ -1,96 +1,100 @@
 import { useState, useEffect, useCallback } from "react";
-import { House, Users, LogOut, ShoppingBag, Menu, UserCircle, KeyRound } from "lucide-react";
+import {
+  House,
+  Users as UsersIcon,
+  LogOut,
+  ShoppingBag,
+  Menu,
+  UserCircle,
+  KeyRound,
+} from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@mui/material";
-import { api, mensaje, type Estado } from "./usuarios/api";
-import { Login, CambiarClave, formato } from "./usuarios/Formularios";
-import { Ficha } from "./usuarios/Ficha";
-import Usuarios from "./usuarios/Usuarios";
+import { api, errorMessage, type AppState } from "./users/api";
+import { Login, ChangePassword, formatIdentification } from "./users/Forms";
+import { UserForm } from "./users/UserForm";
+import Users from "./users/Users";
 import "@fontsource/poppins/latin-400.css";
 import "@fontsource/poppins/latin-600.css";
 import "@fontsource/poppins/latin-700.css";
 import "./App.css";
+import "./users/Users.css";
 
 export default function App() {
-  const [estado, setEstado] = useState<Estado>();
+  const [state, setState] = useState<AppState>();
   const [error, setError] = useState("");
-  const [lista, mostrar] = useState(false);
-  const [perfil, abrir] = useState<"perfil" | "clave" | null>(null);
-  const [compacto, contraer] = useState(window.innerWidth < 1000);
-  const actualizar = useCallback(() => {
+  const [list, show] = useState(false);
+  const [profile, open] = useState<"profile" | "password" | null>(null);
+  const [compact, toggleCompact] = useState(window.innerWidth < 1000);
+  const refresh = useCallback(() => {
     return api
-      .estado()
-      .then(setEstado)
-      .catch((e) => setError(mensaje(e)));
+      .state()
+      .then(setState)
+      .catch((e) => setError(errorMessage(e)));
   }, []);
   useEffect(() => {
-    void actualizar();
-  }, [actualizar]);
-  const u = estado?.cuenta;
-  const identificador = u?.id;
+    void refresh();
+  }, [refresh]);
+  const u = state?.account;
+  const identifier = u?.id;
   useEffect(() => {
-    if (!identificador) return;
-    const timer = setInterval(() => void actualizar(), 60000);
+    if (!identifier) return;
+    const timer = setInterval(() => void refresh(), 60000);
     return () => clearInterval(timer);
-  }, [identificador, actualizar]);
+  }, [identifier, refresh]);
   if (error)
     return (
-      <main className="centro">
+      <main className="center">
         <p role="alert">{error}</p>
         <button
           onClick={() => {
             setError("");
-            void actualizar();
+            void refresh();
           }}
         >
           Reintentar
         </button>
       </main>
     );
-  if (!estado) return <main className="centro">Cargando…</main>;
-  if (estado.inicial)
+  if (!state) return <main className="center">Cargando…</main>;
+  if (state.initial)
     return (
-      <main className="centro">
-        <section className="tarjeta registro">
+      <main className="center">
+        <section className="card registration">
           <h1>Crear primer administrador</h1>
-          <Ficha inicial fin={actualizar} />
+          <UserForm initial onComplete={refresh} />
         </section>
       </main>
     );
   if (!u)
     return (
       <Login
-        entrar={(s) => {
-          mostrar(false);
-          abrir(null);
-          setEstado(s);
+        onLogin={(s) => {
+          show(false);
+          open(null);
+          setState(s);
         }}
       />
     );
-  const autorizado = u.permisos.includes("Usuarios");
+  const authorized = u.permissions.includes("Usuarios");
   return (
-    <div className={compacto ? "aplicacion compacta" : "aplicacion"}>
+    <div className={compact ? "application compact" : "application"}>
       <aside>
         <strong>
           <ShoppingBag />
           <span>SIVENT</span>
         </strong>
-        <button
-          aria-label="Inicio"
-          title="Inicio"
-          aria-current={!lista}
-          onClick={() => mostrar(false)}
-        >
+        <button aria-label="Inicio" title="Inicio" aria-current={!list} onClick={() => show(false)}>
           <House />
           <span>Inicio</span>
         </button>
-        {autorizado && (
+        {authorized && (
           <button
             aria-label="Usuarios"
             title="Usuarios"
-            aria-current={lista}
-            onClick={() => mostrar(true)}
+            aria-current={list}
+            onClick={() => show(true)}
           >
-            <Users />
+            <UsersIcon />
             <span>Usuarios</span>
           </button>
         )}
@@ -99,10 +103,10 @@ export default function App() {
           title="Cerrar sesión"
           onClick={async () => {
             try {
-              await api.salir();
-              setEstado({ cuenta: null, inicial: false, modulos: [] });
+              await api.logout();
+              setState({ account: null, initial: false, modules: [] });
             } catch (e) {
-              setError(mensaje(e));
+              setError(errorMessage(e));
             }
           }}
         >
@@ -110,43 +114,41 @@ export default function App() {
           <span>Cerrar sesión</span>
         </button>
       </aside>
-      <div className="principal">
+      <div className="main-content">
         <header>
-          <button aria-label="Alternar menú" onClick={() => contraer(!compacto)}>
+          <button aria-label="Alternar menú" onClick={() => toggleCompact(!compact)}>
             <Menu />
           </button>
-          <button className="icono" onClick={() => abrir("perfil")}>
+          <button className="icon" onClick={() => open("profile")}>
             <UserCircle />
-            {u.usuario}
+            {u.username}
           </button>
         </header>
         <main>
-          {lista && autorizado && (
-            <Usuarios cuenta={u} modulos={estado.modulos} actualizar={actualizar} />
-          )}
+          {list && authorized && <Users account={u} modules={state.modules} refresh={refresh} />}
         </main>
       </div>
-      {perfil === "perfil" && (
-        <Dialog open onClose={() => abrir(null)}>
+      {profile === "profile" && (
+        <Dialog open onClose={() => open(null)}>
           <DialogTitle>Mi perfil</DialogTitle>
           <DialogContent>
             <h3>
-              {u.nombre} {u.primero} {u.segundo}
+              {u.name} {u.first_surname} {u.second_surname}
             </h3>
             <p>
-              {u.rol} · {formato(u.cedula)}
+              {u.role} · {formatIdentification(u.identification)}
             </p>
             <p>
-              {u.correo} · {formato(u.telefono, false)}
+              {u.email} · {formatIdentification(u.phone, false)}
             </p>
-            <button onClick={() => abrir("clave")}>
+            <button onClick={() => open("password")}>
               <KeyRound />
               Cambiar contraseña
             </button>
           </DialogContent>
         </Dialog>
       )}
-      {perfil === "clave" && <CambiarClave cerrar={() => abrir(null)} />}
+      {profile === "password" && <ChangePassword close={() => open(null)} />}
     </div>
   );
 }
