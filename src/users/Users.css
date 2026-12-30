@@ -13,11 +13,11 @@ td,
 th {
   padding: 12px 8px;
   text-align: left;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--border);
 }
 th,
 td:last-child {
-  background: #eef1f8;
+  background: var(--background);
   color: var(--navy);
 }
 th button.icon {
@@ -31,10 +31,10 @@ th:last-child {
   right: 0;
 }
 td:last-child {
-  background: white;
+  background: var(--surface);
 }
 tr:hover td {
-  background: #f5f7fa;
+  background: var(--surface-muted);
 }
 .actions {
   gap: 2px;
@@ -44,12 +44,12 @@ tr:hover td {
   font-size: 12px;
   border-radius: 20px;
   padding: 4px 10px;
-  color: #248134;
-  background: #e8f5e9;
+  color: var(--success);
+  background: var(--success-background);
 }
 .inactive {
-  color: #c62828;
-  background: #ffebee;
+  color: var(--danger);
+  background: var(--danger-background);
 }
 body .MuiDialog-paper {
   border-radius: 16px;
