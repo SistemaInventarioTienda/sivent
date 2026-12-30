@@ -1,4 +1,4 @@
-//! Runner de migraciones basado en `PRAGMA user_version` (decisión B, 2026-12-28).
+//! Runner de migrations basado en `PRAGMA user_version` (decisión B, 2026-12-28).
 //!
 //! Cada migración es un script SQL; su posición en la lista (1-based) es la
 //! versión que deja en la BD. Se aplican en orden, una sola vez, cada una en
@@ -8,25 +8,25 @@ use rusqlite::Connection;
 
 use super::error::DbError;
 
-/// Versión de esquema que deja la lista de migraciones de la app.
-pub fn version_del_codigo(migraciones: &[&str]) -> u32 {
-    migraciones.len() as u32
+/// Versión de esquema que deja la lista de migrations de la app.
+pub fn version_del_codigo(migrations: &[&str]) -> u32 {
+    migrations.len() as u32
 }
 
-/// Aplica las migraciones pendientes sobre `conn`.
+/// Aplica las migrations pendientes sobre `conn`.
 ///
 /// La lista se recibe como parámetro para poder testear con fixtures; la app
-/// pasa sus scripts reales (hoy `&[]`; en U2, `include_str!("001_usuarios.sql")`).
-pub fn ejecutar(conn: &mut Connection, migraciones: &[&str]) -> Result<(), DbError> {
+/// pasa sus scripts reales (hoy `&[]`; en U2, `include_str!("001_users.sql")`).
+pub fn ejecutar(conn: &mut Connection, migrations: &[&str]) -> Result<(), DbError> {
     let actual: u32 = conn.pragma_query_value(None, "user_version", |f| f.get(0))?;
-    let del_codigo = version_del_codigo(migraciones);
+    let del_codigo = version_del_codigo(migrations);
     if actual > del_codigo {
         return Err(DbError::BdMasNueva {
             archivo: actual,
             codigo: del_codigo,
         });
     }
-    for (indice, sql) in migraciones.iter().enumerate().skip(actual as usize) {
+    for (indice, sql) in migrations.iter().enumerate().skip(actual as usize) {
         let version = (indice + 1) as u32;
         let tx = conn.transaction()?;
         tx.execute_batch(sql)
@@ -40,7 +40,7 @@ pub fn ejecutar(conn: &mut Connection, migraciones: &[&str]) -> Result<(), DbErr
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::db::conexion::abrir_en_memoria;
+    use crate::db::connection::abrir_en_memoria;
 
     const M1: &str = "CREATE TABLE alpha (id INTEGER PRIMARY KEY);";
     const M2: &str = "CREATE TABLE beta (id INTEGER PRIMARY KEY);";
