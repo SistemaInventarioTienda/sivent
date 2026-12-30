@@ -14,7 +14,7 @@
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "test": "vitest run",
+    "test": "vitest run && node --test scripts/check-staged-lines.check.mjs",
     "test:watch": "vitest",
     "check": "pnpm typecheck && pnpm lint && pnpm fmt:check && pnpm test",
     "rust:fmt": "cargo fmt --manifest-path src-tauri/Cargo.toml",

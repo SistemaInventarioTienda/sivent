@@ -38,6 +38,13 @@ pnpm rust:lint    # clippy sin warnings
 `main` protegida · ramas `feat/fix/chore` · PR con 1 aprobación · squash merge ·
 [Conventional Commits](https://www.conventionalcommits.org).
 
+El hook de pre-commit limita a 300 líneas físicas cada archivo de código preparado
+para el commit (TypeScript, JavaScript, Rust, CSS, HTML y SQL). Cuenta también las
+líneas vacías y los comentarios, después de aplicar el formato. Los archivos
+existentes que excedan el límite deben dividirse cuando se incluyan en un commit.
+Las carpetas `.github`, `docs` y `.vscode` se excluyen de la validación de líneas,
+del lint y de la comprobación de formato.
+
 ## Licencia
 
 [MIT](LICENSE)
