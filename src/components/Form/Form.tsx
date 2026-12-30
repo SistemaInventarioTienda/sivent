@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { errorMessage } from "../common/errorMessage";
-import { Button } from "./Button";
+import { errorMessage } from "../../common/errorMessage";
+import { Button } from "../Button";
 
 export type Action = (f: FormData) => Promise<void>;
 export function Form({

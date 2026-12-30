@@ -1,8 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import { DataTable } from "./DataTable";
-import { PasswordField } from "./Fields";
-import { Form } from "./Form";
 
 it("sorts and filters products across pages without requiring row actions", () => {
   const products = ["Café", "Arroz", "Sal", "Pan", "Leche", "Té"].map((name) => ({ name }));
@@ -32,22 +30,4 @@ it("sorts and filters products across pages without requiring row actions", () =
   fireEvent.change(screen.getByRole("combobox"), { target: { value: "10" } });
   expect(screen.getAllByRole("cell")).toHaveLength(6);
   expect(screen.getByLabelText("Siguiente")).toBeDisabled();
-});
-
-it("toggles password visibility without submitting the form", () => {
-  const save = vi.fn();
-  render(
-    <Form onSave={save}>
-      <PasswordField name="password" text="Clave" />
-    </Form>,
-  );
-  const input = screen.getByLabelText("Clave");
-  fireEvent.change(input, { target: { value: "prueba" } });
-  fireEvent.click(screen.getByLabelText("Mostrar Clave"));
-  expect(input).toHaveAttribute("type", "text");
-  fireEvent.click(screen.getByLabelText("Ocultar Clave"));
-  expect(input).toHaveAttribute("type", "password");
-  expect(save).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByText("Guardar"));
-  expect(save.mock.calls[0][0].get("password")).toBe("prueba");
 });

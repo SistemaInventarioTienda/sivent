@@ -1,8 +1,8 @@
 import "./DataTable.css";
 import { useState, type Key, type ReactNode } from "react";
 import { Search, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "./Button";
-import { IconField, SelectField } from "./Fields";
+import { Button } from "../Button";
+import { IconField, SelectField } from "../Fields";
 
 export type Column<T> = {
   field: keyof T & string;
