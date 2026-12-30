@@ -2,6 +2,7 @@ import { Form, type Action } from "../components/Form";
 import { TextField } from "../components/Fields";
 import { CustomSelect } from "../components/CustomSelect";
 import { api } from "./api";
+import { notifyCatalogError } from "./notifications";
 import type { Category, CategoryData } from "./types";
 
 type CategoryFormProps = {
@@ -28,7 +29,12 @@ export function CategoryForm({ category, readOnly = false, close, onComplete }: 
   };
 
   return (
-    <Form onSave={readOnly ? undefined : onSave} onCancel={close} buttonText="Guardar">
+    <Form
+      onSave={readOnly ? undefined : onSave}
+      onCancel={close}
+      onError={notifyCatalogError}
+      buttonText="Guardar"
+    >
       <div className="grid">
         <TextField
           label="Nombre"

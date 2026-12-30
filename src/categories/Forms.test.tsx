@@ -1,11 +1,20 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { invoke } from "@tauri-apps/api/core";
+import { toast } from "sonner";
 import { beforeEach, expect, it, vi } from "vitest";
 import { CategoryForm } from "./CategoryForm";
 import { SubcategoryForm } from "./SubcategoryForm";
 import type { Category, Subcategory } from "./types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+
+vi.mock("sonner", () => ({
+  toast: {
+    success: vi.fn(),
+    warning: vi.fn(),
+    error: vi.fn(),
+  },
+}));
 
 const ipc = vi.mocked(invoke);
 
@@ -36,6 +45,7 @@ const subcategory: Subcategory = {
 
 beforeEach(() => {
   ipc.mockReset();
+  vi.clearAllMocks();
 });
 
 it("creates a category using the form data", async () => {
@@ -153,8 +163,7 @@ it("preserves an inactive parent category when editing a subcategory", async () 
     />,
   );
 
-  expect(screen.getByLabelText("Categoría")).toHaveValue("2");
-  expect(screen.getByRole("option", { name: "Bebidas (Inactiva)" })).toBeInTheDocument();
+  expect(screen.queryByLabelText("Categoría")).toBeNull();
   expect(screen.getByRole("combobox", { name: "Estado" })).toHaveTextContent("Inactivo");
 
   fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
@@ -185,9 +194,10 @@ it("displays backend validation errors", async () => {
 
   fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
 
-  expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Ya existe una categoría con ese nombre.",
-  );
+  await waitFor(() => {
+    expect(toast.warning).toHaveBeenCalledWith("Ya existe una categoría con ese nombre.");
+  });
 
+  expect(screen.queryByRole("alert")).toBeNull();
   expect(onComplete).not.toHaveBeenCalled();
 });

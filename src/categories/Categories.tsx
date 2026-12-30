@@ -6,6 +6,7 @@ import { errorMessage } from "../common/errorMessage";
 import { CategoryTable } from "./CatalogTables";
 import { Editor } from "./Editor";
 import { api } from "./api";
+import { notifyCatalogSuccess } from "./notifications";
 import type { Category, Subcategory, CatalogSelection } from "./types";
 import "./Categories.css";
 
@@ -104,6 +105,7 @@ export default function Categories() {
           categories={categories}
           close={() => setSelection(undefined)}
           onComplete={() => {
+            notifyCatalogSuccess(selection);
             setSelection(undefined);
             reload();
           }}

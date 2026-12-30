@@ -3,6 +3,7 @@ import { Modal } from "../components/Modal";
 import { CategoryForm } from "./CategoryForm";
 import { SubcategoryForm } from "./SubcategoryForm";
 import { api } from "./api";
+import { notifyCatalogError } from "./notifications";
 import type { Category, CatalogSelection } from "./types";
 
 const operationLabels = {
@@ -34,6 +35,7 @@ export function Editor({ selection, categories, close, onComplete }: EditorProps
         <Form
           buttonText={operationLabels[action]}
           onCancel={close}
+          onError={notifyCatalogError}
           onSave={async () => {
             if (selection.entity === "category") {
               await api.editCategory(selection.category.id, {

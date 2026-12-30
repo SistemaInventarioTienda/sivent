@@ -1,7 +1,8 @@
 import { Form, type Action } from "../components/Form";
-import { TextField, SelectField } from "../components/Fields";
+import { TextField } from "../components/Fields";
 import { CustomSelect } from "../components/CustomSelect";
 import { api } from "./api";
+import { notifyCatalogError } from "./notifications";
 import type { Category, Subcategory, SubcategoryData } from "./types";
 
 type SubcategoryFormProps = {
@@ -21,16 +22,12 @@ export function SubcategoryForm({
   close,
   onComplete,
 }: SubcategoryFormProps) {
-  const availableCategories = categories.filter(
-    (category) => category.active || category.id === subcategory?.category_id,
-  );
-
   const selectedCategoryId =
     subcategory?.category_id ??
-    availableCategories.find((category) => category.id === defaultCategoryId)?.id;
+    categories.find((category) => category.active && category.id === defaultCategoryId)?.id;
 
   const onSave: Action = async (formData) => {
-    const categoryId = subcategory ? Number(formData.get("category_id")) : selectedCategoryId;
+    const categoryId = selectedCategoryId;
 
     if (categoryId === undefined || !Number.isSafeInteger(categoryId) || categoryId <= 0) {
       throw "Debes seleccionar una categoría válida.";
@@ -52,29 +49,13 @@ export function SubcategoryForm({
   };
 
   return (
-    <Form onSave={readOnly ? undefined : onSave} onCancel={close} buttonText="Guardar">
+    <Form
+      onSave={readOnly ? undefined : onSave}
+      onCancel={close}
+      onError={notifyCatalogError}
+      buttonText="Guardar"
+    >
       <div className="grid">
-        {subcategory && (
-          <SelectField
-            label="Categoría"
-            name="category_id"
-            required
-            disabled={readOnly}
-            defaultValue={selectedCategoryId ?? ""}
-          >
-            <option value="" disabled>
-              Seleccionar categoría
-            </option>
-
-            {availableCategories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-                {!category.active && " (Inactiva)"}
-              </option>
-            ))}
-          </SelectField>
-        )}
-
         <TextField
           label="Nombre"
           name="name"
