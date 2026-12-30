@@ -1,0 +1,55 @@
+import { Form, type Action } from "../components/Form";
+import { TextField, SelectField } from "../components/Fields";
+import { api } from "./api";
+import type { Category, CategoryData } from "./types";
+
+type CategoryFormProps = {
+  category?: Category;
+  readOnly?: boolean;
+  close?: () => void;
+  onComplete: () => void;
+};
+
+export function CategoryForm({ category, readOnly = false, close, onComplete }: CategoryFormProps) {
+  const onSave: Action = async (formData) => {
+    const data: CategoryData = {
+      name: String(formData.get("name") ?? "").trim(),
+      active: formData.get("state") === "1",
+    };
+
+    if (category) {
+      await api.editCategory(category.id, data);
+    } else {
+      await api.createCategory(data);
+    }
+
+    onComplete();
+  };
+
+  return (
+    <Form onSave={readOnly ? undefined : onSave} onCancel={close} buttonText="Guardar">
+      <div className="grid">
+        <TextField
+          label="Nombre"
+          name="name"
+          type="text"
+          required
+          minLength={3}
+          maxLength={100}
+          readOnly={readOnly}
+          defaultValue={category?.name ?? ""}
+        />
+
+        <SelectField
+          label="Estado"
+          name="state"
+          disabled={readOnly}
+          defaultValue={category?.active === false ? "0" : "1"}
+        >
+          <option value="1">Activo</option>
+          <option value="0">Inactivo</option>
+        </SelectField>
+      </div>
+    </Form>
+  );
+}
