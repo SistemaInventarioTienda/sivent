@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Plus, Eye, Pencil, Trash2, ShieldCheck } from "lucide-react";
-import { Button } from "../components/Button";
-import { DataTable, type Column } from "../components/DataTable";
+import { Button } from "../components/Button/Button";
+import { DataTable, type Column } from "../components/DataTable/DataTable";
 import { errorMessage } from "../common/errorMessage";
 import { api, type User } from "./api";
 import { Editor, operationLabels, type Operation } from "./Forms";

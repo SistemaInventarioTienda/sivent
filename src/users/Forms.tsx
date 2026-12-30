@@ -1,7 +1,7 @@
 import { ShoppingBag, User as UserIcon } from "lucide-react";
-import { Checkbox, IconField, PasswordField } from "../components/Fields";
-import { Form } from "../components/Form";
-import { Modal } from "../components/Modal";
+import { Checkbox, IconField, PasswordField } from "../components/Fields/Fields";
+import { Form } from "../components/Form/Form";
+import { Modal } from "../components/Modal/Modal";
 import { api, type User, type AppState } from "./api";
 import { UserForm } from "./UserForm";
 import { NewPasswords, newPassword } from "./Passwords";

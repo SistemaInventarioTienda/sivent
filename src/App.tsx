@@ -8,8 +8,8 @@ import {
   UserCircle,
   KeyRound,
 } from "lucide-react";
-import { Modal } from "./components/Modal";
-import { Button } from "./components/Button";
+import { Modal } from "./components/Modal/Modal";
+import { Button } from "./components/Button/Button";
 import { errorMessage } from "./common/errorMessage";
 import { formatIdentification } from "./users/formatIdentification";
 import { api, type AppState } from "./users/api";
