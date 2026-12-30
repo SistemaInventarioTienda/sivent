@@ -8,9 +8,12 @@ import {
   UserCircle,
   KeyRound,
 } from "lucide-react";
-import { Dialog, DialogContent, DialogTitle } from "@mui/material";
-import { api, errorMessage, type AppState } from "./users/api";
-import { Login, ChangePassword, formatIdentification } from "./users/Forms";
+import { Modal } from "./components/Modal";
+import { Button } from "./components/Button";
+import { errorMessage } from "./common/errorMessage";
+import { formatIdentification } from "./users/formatIdentification";
+import { api, type AppState } from "./users/api";
+import { Login, ChangePassword } from "./users/Forms";
 import { UserForm } from "./users/UserForm";
 import Users from "./users/Users";
 import "@fontsource/poppins/latin-400.css";
@@ -45,14 +48,14 @@ export default function App() {
     return (
       <main className="center">
         <p role="alert">{error}</p>
-        <button
+        <Button
           onClick={() => {
             setError("");
             void refresh();
           }}
         >
           Reintentar
-        </button>
+        </Button>
       </main>
     );
   if (!state) return <main className="center">Cargando…</main>;
@@ -83,12 +86,12 @@ export default function App() {
           <ShoppingBag />
           <span>SIVENT</span>
         </strong>
-        <button aria-label="Inicio" title="Inicio" aria-current={!list} onClick={() => show(false)}>
+        <Button aria-label="Inicio" title="Inicio" aria-current={!list} onClick={() => show(false)}>
           <House />
           <span>Inicio</span>
-        </button>
+        </Button>
         {authorized && (
-          <button
+          <Button
             aria-label="Usuarios"
             title="Usuarios"
             aria-current={list}
@@ -96,9 +99,9 @@ export default function App() {
           >
             <UsersIcon />
             <span>Usuarios</span>
-          </button>
+          </Button>
         )}
-        <button
+        <Button
           aria-label="Cerrar sesión"
           title="Cerrar sesión"
           onClick={async () => {
@@ -112,41 +115,38 @@ export default function App() {
         >
           <LogOut />
           <span>Cerrar sesión</span>
-        </button>
+        </Button>
       </aside>
       <div className="main-content">
         <header>
-          <button aria-label="Alternar menú" onClick={() => toggleCompact(!compact)}>
+          <Button aria-label="Alternar menú" onClick={() => toggleCompact(!compact)}>
             <Menu />
-          </button>
-          <button className="icon" onClick={() => open("profile")}>
+          </Button>
+          <Button variant="icon" onClick={() => open("profile")}>
             <UserCircle />
             {u.username}
-          </button>
+          </Button>
         </header>
         <main>
           {list && authorized && <Users account={u} modules={state.modules} refresh={refresh} />}
         </main>
       </div>
       {profile === "profile" && (
-        <Dialog open onClose={() => open(null)}>
-          <DialogTitle>Mi perfil</DialogTitle>
-          <DialogContent>
-            <h3>
-              {u.name} {u.first_surname} {u.second_surname}
-            </h3>
-            <p>
-              {u.role} · {formatIdentification(u.identification)}
-            </p>
-            <p>
-              {u.email} · {formatIdentification(u.phone, false)}
-            </p>
-            <button onClick={() => open("password")}>
-              <KeyRound />
-              Cambiar contraseña
-            </button>
-          </DialogContent>
-        </Dialog>
+        <Modal onClose={() => open(null)} title="Mi perfil">
+          <h3>
+            {u.name} {u.first_surname} {u.second_surname}
+          </h3>
+          <p>
+            {u.role} · {formatIdentification(u.identification)}
+          </p>
+          <p>
+            {u.email} · {formatIdentification(u.phone, false)}
+          </p>
+          <Button onClick={() => open("password")}>
+            <KeyRound />
+            Cambiar contraseña
+          </Button>
+        </Modal>
       )}
       {profile === "password" && <ChangePassword close={() => open(null)} />}
     </div>

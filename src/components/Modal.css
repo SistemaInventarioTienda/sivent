@@ -1,0 +1,10 @@
+body .MuiDialog-paper {
+  border-radius: 16px;
+  font-family: Poppins, sans-serif;
+}
+body .MuiDialogTitle-root {
+  font:
+    600 20px Poppins,
+    sans-serif;
+  color: var(--navy);
+}
