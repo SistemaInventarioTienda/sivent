@@ -127,3 +127,70 @@ td.action-column {
   outline: 2px solid var(--table-action-color);
   outline-offset: 2px;
 }
+
+.expandable-table {
+  border: 1px solid var(--border);
+}
+
+.expandable-table > table > tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+
+.expandable-table > table > thead > tr:last-child > th {
+  border-bottom-width: 1px;
+}
+
+.expandable-table > table:not(:has(tbody > tr)) > thead > tr:last-child > th {
+  border-bottom: 0;
+}
+
+.expandable-table > table > thead > tr > th {
+  text-align: center;
+}
+
+.expandable-table > table > thead > tr > th .sort-button {
+  justify-content: center;
+}
+
+.expandable-table > table > tbody > tr > td:not(.expanded-cell) {
+  text-align: center;
+}
+
+.expandable-table .action-column .actions {
+  justify-content: center;
+}
+
+.expand-column {
+  width: 44px;
+}
+
+.expand-button {
+  width: 32px;
+  height: 32px;
+  margin-inline: auto;
+  padding: 0;
+}
+
+.expand-button svg {
+  transition: transform 180ms ease;
+}
+
+.expand-button[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.table-container .expanded-row > .expanded-cell {
+  padding: 12px 20px 20px;
+  background: var(--surface);
+  white-space: normal;
+}
+
+.table-container .expanded-row:hover > .expanded-cell {
+  background: var(--surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expand-button svg {
+    transition: none;
+  }
+}

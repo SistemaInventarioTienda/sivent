@@ -1,4 +1,4 @@
-import { MenuItem, Select } from "@mui/material";
+import { CustomSelect } from "../CustomSelect";
 import "./PageSizeSelect.css";
 
 type PageSizeSelectProps = {
@@ -12,26 +12,16 @@ export function PageSizeSelect({ value, onChange, options = [5, 10, 15] }: PageS
     <div className="page-size-select">
       <span>Mostrar</span>
 
-      <Select<number>
-        className="page-size-select-control"
-        size="small"
-        value={value}
-        inputProps={{ "aria-label": "Registros por página" }}
-        onChange={(event) => onChange(Number(event.target.value))}
-        MenuProps={{
-          slotProps: {
-            paper: {
-              className: "page-size-select-menu",
-            },
-          },
-        }}
-      >
-        {options.map((option) => (
-          <MenuItem key={option} value={option}>
-            {option}
-          </MenuItem>
-        ))}
-      </Select>
+      <CustomSelect
+        label="Registros por página"
+        showLabel={false}
+        value={String(value)}
+        options={options.map((option) => ({
+          value: String(option),
+          label: String(option),
+        }))}
+        onChange={(selected) => onChange(Number(selected))}
+      />
 
       <span>por página</span>
     </div>

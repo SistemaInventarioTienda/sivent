@@ -30,7 +30,7 @@ export interface SubcategoryFilters extends CategoryFilters {
   categoryId?: number;
 }
 
-export type CatalogOperation = "view" | "edit" | "activate" | "deactivate";
+export type CatalogOperation = "edit" | "activate" | "deactivate";
 
 export type CatalogSelection =
   | { entity: "category"; action: "add" }

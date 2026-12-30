@@ -75,9 +75,8 @@ it("edits an existing category", async () => {
     target: { value: "Alimentos básicos" },
   });
 
-  fireEvent.change(screen.getByLabelText("Estado"), {
-    target: { value: "0" },
-  });
+  fireEvent.mouseDown(screen.getByRole("combobox", { name: "Estado" }));
+  fireEvent.click(screen.getByRole("option", { name: "Inactivo" }));
 
   fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
 
@@ -99,7 +98,7 @@ it("renders a category in read-only mode", () => {
   render(<CategoryForm category={category} readOnly close={close} onComplete={vi.fn()} />);
 
   expect(screen.getByLabelText("Nombre")).toHaveAttribute("readonly");
-  expect(screen.getByLabelText("Estado")).toBeDisabled();
+  expect(screen.getByRole("combobox", { name: "Estado" })).toHaveAttribute("aria-disabled", "true");
   expect(screen.queryByRole("button", { name: "Guardar" })).toBeNull();
 
   fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
@@ -121,8 +120,7 @@ it("creates a subcategory using an active category", async () => {
     />,
   );
 
-  expect(screen.getByLabelText("Categoría")).toHaveValue("1");
-  expect(screen.queryByRole("option", { name: "Bebidas (Inactiva)" })).toBeNull();
+  expect(screen.queryByLabelText("Categoría")).toBeNull();
 
   fireEvent.change(screen.getByLabelText("Nombre"), {
     target: { value: "Granos básicos" },
@@ -157,7 +155,7 @@ it("preserves an inactive parent category when editing a subcategory", async () 
 
   expect(screen.getByLabelText("Categoría")).toHaveValue("2");
   expect(screen.getByRole("option", { name: "Bebidas (Inactiva)" })).toBeInTheDocument();
-  expect(screen.getByLabelText("Estado")).toHaveValue("0");
+  expect(screen.getByRole("combobox", { name: "Estado" })).toHaveTextContent("Inactivo");
 
   fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
 

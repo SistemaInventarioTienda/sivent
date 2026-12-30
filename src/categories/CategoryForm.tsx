@@ -1,5 +1,6 @@
 import { Form, type Action } from "../components/Form";
-import { TextField, SelectField } from "../components/Fields";
+import { TextField } from "../components/Fields";
+import { CustomSelect } from "../components/CustomSelect";
 import { api } from "./api";
 import type { Category, CategoryData } from "./types";
 
@@ -40,15 +41,16 @@ export function CategoryForm({ category, readOnly = false, close, onComplete }: 
           defaultValue={category?.name ?? ""}
         />
 
-        <SelectField
+        <CustomSelect
           label="Estado"
           name="state"
           disabled={readOnly}
           defaultValue={category?.active === false ? "0" : "1"}
-        >
-          <option value="1">Activo</option>
-          <option value="0">Inactivo</option>
-        </SelectField>
+          options={[
+            { value: "1", label: "Activo" },
+            { value: "0", label: "Inactivo" },
+          ]}
+        />
       </div>
     </Form>
   );

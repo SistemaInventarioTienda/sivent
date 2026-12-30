@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { useState, type Key } from "react";
 import { expect, it } from "vitest";
 import { DataTable } from "./DataTable";
 
@@ -51,4 +52,57 @@ it("sorts and filters products across pages without requiring row actions", () =
   expect(screen.getAllByRole("cell")).toHaveLength(6);
   expect(screen.getByText("Mostrando 1–6 de 6 registros")).toBeInTheDocument();
   expect(screen.getByLabelText("Siguiente")).toBeDisabled();
+});
+
+function ExpandableTable() {
+  const [expandedKey, setExpandedKey] = useState<Key>();
+
+  const data = [
+    { id: 1, name: "Alimentos" },
+    { id: 2, name: "Bebidas" },
+  ];
+
+  return (
+    <DataTable
+      data={data}
+      columns={[{ field: "name", label: "Nombre" }]}
+      rowKey={(row) => row.id}
+      searchLabel="Buscar categoría"
+      matches={(row, term) => row.name.toLowerCase().includes(term)}
+      emptyMessage="Sin categorías"
+      rowExpansion={{
+        expandedKey,
+        onChange: setExpandedKey,
+        getLabel: (row) => `Subcategorías de ${row.name}`,
+      }}
+      renderExpandedRow={(row) => <p>Detalles de {row.name}</p>}
+    />
+  );
+}
+
+it("expands and collapses individual rows", () => {
+  render(<ExpandableTable />);
+
+  const food = screen.getByRole("button", { name: "Subcategorías de Alimentos" });
+  const drinks = screen.getByRole("button", { name: "Subcategorías de Bebidas" });
+
+  expect(food).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByText("Detalles de Alimentos")).toBeNull();
+
+  fireEvent.click(food);
+
+  expect(food).toHaveAttribute("aria-expanded", "true");
+  expect(screen.getByText("Detalles de Alimentos")).toBeInTheDocument();
+
+  fireEvent.click(drinks);
+
+  expect(food).toHaveAttribute("aria-expanded", "false");
+  expect(drinks).toHaveAttribute("aria-expanded", "true");
+  expect(screen.queryByText("Detalles de Alimentos")).toBeNull();
+  expect(screen.getByText("Detalles de Bebidas")).toBeInTheDocument();
+
+  fireEvent.click(drinks);
+
+  expect(drinks).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByText("Detalles de Bebidas")).toBeNull();
 });

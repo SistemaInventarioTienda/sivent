@@ -1,11 +1,8 @@
-import { Eye, Pencil, Ban, CircleCheck, type LucideIcon } from "lucide-react";
+import type { Key } from "react";
+import { Plus, Pencil, Ban, CircleCheck, type LucideIcon } from "lucide-react";
 import { Button } from "../components/Button";
 import { DataTable, type Column } from "../components/DataTable";
 import type { Category, Subcategory, CatalogOperation } from "./types";
-
-type SubcategoryRow = Subcategory & {
-  categoryName: string;
-};
 
 function Status({ active }: { active: boolean }) {
   return (
@@ -27,33 +24,18 @@ const categoryColumns: Column<Category>[] = [
   },
 ];
 
-const subcategoryColumns: Column<SubcategoryRow>[] = [
-  {
-    field: "name",
-    label: "Nombre",
-  },
-  {
-    field: "categoryName",
-    label: "Categoría",
-  },
-  {
-    field: "active",
-    label: "Estado",
-    render: (subcategory) => <Status active={subcategory.active} />,
-  },
-];
-
 function CatalogActions({
   name,
   active,
+  disabled,
   onAction,
 }: {
   name: string;
   active: boolean;
+  disabled: boolean;
   onAction: (action: CatalogOperation) => void;
 }) {
   const actions: [CatalogOperation, LucideIcon, string][] = [
-    ["view", Eye, "Ver"],
     ["edit", Pencil, "Editar"],
     active ? ["deactivate", Ban, "Desactivar"] : ["activate", CircleCheck, "Reactivar"],
   ];
@@ -65,6 +47,7 @@ function CatalogActions({
       className={`table-action table-action--${action}`}
       title={label}
       aria-label={`${label} ${name}`}
+      disabled={disabled}
       onClick={() => onAction(action)}
     >
       <Icon size={17} aria-hidden="true" />
@@ -72,12 +55,78 @@ function CatalogActions({
   ));
 }
 
-export function CategoryTable({
-  data,
+function SubcategoryPanel({
+  category,
+  subcategories,
+  disabled,
+  onAdd,
   onAction,
 }: {
+  category: Category;
+  subcategories: readonly Subcategory[];
+  disabled: boolean;
+  onAdd: (category: Category) => void;
+  onAction: (action: CatalogOperation, subcategory: Subcategory) => void;
+}) {
+  const rows = subcategories.filter((subcategory) => subcategory.category_id === category.id);
+
+  return (
+    <section className="subcategory-panel" aria-label={`Subcategorías de ${category.name}`}>
+      <div className="subcategory-panel-header">
+        <h2>Subcategorías</h2>
+
+        <Button disabled={disabled || !category.active} onClick={() => onAdd(category)}>
+          <Plus size={17} aria-hidden="true" />
+          Agregar subcategoría
+        </Button>
+      </div>
+
+      {rows.length === 0 ? (
+        <p className="subcategory-empty">No se encontraron subcategorías.</p>
+      ) : (
+        <ul className="subcategory-list">
+          {rows.map((subcategory) => (
+            <li key={subcategory.id} className="subcategory-row">
+              <span className="subcategory-name">{subcategory.name}</span>
+
+              <Status active={subcategory.active} />
+
+              <div className="action-column">
+                <div className="actions">
+                  <CatalogActions
+                    name={subcategory.name}
+                    active={subcategory.active}
+                    disabled={disabled}
+                    onAction={(action) => onAction(action, subcategory)}
+                  />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export function CategoryTable({
+  data,
+  subcategories,
+  expandedKey,
+  disabled = false,
+  onExpandedChange,
+  onCategoryAction,
+  onSubcategoryAction,
+  onAddSubcategory,
+}: {
   data: readonly Category[];
-  onAction: (action: CatalogOperation, category: Category) => void;
+  subcategories: readonly Subcategory[];
+  expandedKey?: Key;
+  disabled?: boolean;
+  onExpandedChange: (key: Key | undefined) => void;
+  onCategoryAction: (action: CatalogOperation, category: Category) => void;
+  onSubcategoryAction: (action: CatalogOperation, subcategory: Subcategory) => void;
+  onAddSubcategory: (category: Category) => void;
 }) {
   return (
     <DataTable
@@ -87,49 +136,26 @@ export function CategoryTable({
       searchLabel="Buscar categoría"
       matches={(category, term) => category.name.toLowerCase().includes(term)}
       emptyMessage="No se encontraron categorías."
+      rowExpansion={{
+        expandedKey,
+        onChange: onExpandedChange,
+        getLabel: (category) => `Subcategorías de ${category.name}`,
+      }}
       renderActions={(category) => (
         <CatalogActions
           name={category.name}
           active={category.active}
-          onAction={(action) => onAction(action, category)}
+          disabled={disabled}
+          onAction={(action) => onCategoryAction(action, category)}
         />
       )}
-    />
-  );
-}
-
-export function SubcategoryTable({
-  data,
-  categories,
-  onAction,
-}: {
-  data: readonly Subcategory[];
-  categories: readonly Category[];
-  onAction: (action: CatalogOperation, subcategory: Subcategory) => void;
-}) {
-  const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
-
-  const rows: SubcategoryRow[] = data.map((subcategory) => ({
-    ...subcategory,
-    categoryName: categoryNames.get(subcategory.category_id) ?? "Categoría desconocida",
-  }));
-
-  return (
-    <DataTable
-      data={rows}
-      columns={subcategoryColumns}
-      rowKey={(subcategory) => subcategory.id}
-      searchLabel="Buscar subcategoría"
-      matches={(subcategory, term) =>
-        subcategory.name.toLowerCase().includes(term) ||
-        subcategory.categoryName.toLowerCase().includes(term)
-      }
-      emptyMessage="No se encontraron subcategorías."
-      renderActions={(subcategory) => (
-        <CatalogActions
-          name={subcategory.name}
-          active={subcategory.active}
-          onAction={(action) => onAction(action, subcategory)}
+      renderExpandedRow={(category) => (
+        <SubcategoryPanel
+          category={category}
+          subcategories={subcategories}
+          disabled={disabled}
+          onAdd={onAddSubcategory}
+          onAction={onSubcategoryAction}
         />
       )}
     />

@@ -1,0 +1,73 @@
+.custom-select-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.custom-select-control.MuiOutlinedInput-root {
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.custom-select-control .MuiSelect-select {
+  padding: 8px 32px 8px 12px;
+}
+
+.custom-select-field--labeled .custom-select-control.MuiOutlinedInput-root {
+  height: var(--form-control-height, 44px);
+  font-size: inherit;
+}
+
+.custom-select-field--labeled .custom-select-control .MuiSelect-select {
+  padding: 10px 32px 10px 12px;
+}
+
+.custom-select-control .MuiOutlinedInput-notchedOutline {
+  border-color: var(--border);
+}
+
+.custom-select-control:hover .MuiOutlinedInput-notchedOutline {
+  border-color: var(--navy);
+}
+
+.custom-select-control.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: var(--focus);
+}
+
+.custom-select-control .MuiSelect-icon {
+  color: var(--navy);
+}
+
+.custom-select-menu.MuiPaper-root {
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 6px 20px #263e5020;
+}
+
+.custom-select-menu .MuiMenuItem-root {
+  min-height: 36px;
+  border-radius: 8px;
+  color: var(--text);
+  font-family: Poppins, sans-serif;
+  font-size: 13px;
+  transition: background-color 150ms ease;
+}
+
+.custom-select-menu .MuiMenuItem-root:hover {
+  background: var(--surface-muted);
+}
+
+.custom-select-menu .MuiMenuItem-root.Mui-selected {
+  background: var(--background);
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.custom-select-menu .MuiMenuItem-root.Mui-selected:hover {
+  background: var(--border);
+}

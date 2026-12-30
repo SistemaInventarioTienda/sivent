@@ -1,5 +1,6 @@
 import { Form, type Action } from "../components/Form";
 import { TextField, SelectField } from "../components/Fields";
+import { CustomSelect } from "../components/CustomSelect";
 import { api } from "./api";
 import type { Category, Subcategory, SubcategoryData } from "./types";
 
@@ -29,9 +30,9 @@ export function SubcategoryForm({
     availableCategories.find((category) => category.id === defaultCategoryId)?.id;
 
   const onSave: Action = async (formData) => {
-    const categoryId = Number(formData.get("category_id"));
+    const categoryId = subcategory ? Number(formData.get("category_id")) : selectedCategoryId;
 
-    if (!Number.isSafeInteger(categoryId) || categoryId <= 0) {
+    if (categoryId === undefined || !Number.isSafeInteger(categoryId) || categoryId <= 0) {
       throw "Debes seleccionar una categoría válida.";
     }
 
@@ -53,24 +54,26 @@ export function SubcategoryForm({
   return (
     <Form onSave={readOnly ? undefined : onSave} onCancel={close} buttonText="Guardar">
       <div className="grid">
-        <SelectField
-          label="Categoría"
-          name="category_id"
-          required
-          disabled={readOnly}
-          defaultValue={selectedCategoryId ?? ""}
-        >
-          <option value="" disabled>
-            Seleccionar categoría
-          </option>
-
-          {availableCategories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-              {!category.active && " (Inactiva)"}
+        {subcategory && (
+          <SelectField
+            label="Categoría"
+            name="category_id"
+            required
+            disabled={readOnly}
+            defaultValue={selectedCategoryId ?? ""}
+          >
+            <option value="" disabled>
+              Seleccionar categoría
             </option>
-          ))}
-        </SelectField>
+
+            {availableCategories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+                {!category.active && " (Inactiva)"}
+              </option>
+            ))}
+          </SelectField>
+        )}
 
         <TextField
           label="Nombre"
@@ -85,15 +88,16 @@ export function SubcategoryForm({
           defaultValue={subcategory?.name ?? ""}
         />
 
-        <SelectField
+        <CustomSelect
           label="Estado"
           name="state"
           disabled={readOnly}
           defaultValue={subcategory?.active === false ? "0" : "1"}
-        >
-          <option value="1">Activo</option>
-          <option value="0">Inactivo</option>
-        </SelectField>
+          options={[
+            { value: "1", label: "Activo" },
+            { value: "0", label: "Inactivo" },
+          ]}
+        />
       </div>
     </Form>
   );

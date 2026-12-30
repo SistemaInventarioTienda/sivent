@@ -1,6 +1,6 @@
 import "./DataTable.css";
-import { useState, type Key, type ReactNode } from "react";
-import { Search, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import { Fragment, useState, type Key, type ReactNode } from "react";
+import { Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronRight } from "lucide-react";
 import { Button } from "../Button";
 import { IconField } from "../Fields";
 import { PageSizeSelect } from "../PageSizeSelect";
@@ -21,6 +21,12 @@ type DataTableProps<T> = {
   emptyMessage: string;
   error?: string;
   renderActions?: (row: T) => ReactNode;
+  rowExpansion?: {
+    expandedKey?: Key;
+    onChange: (key: Key | undefined) => void;
+    getLabel: (row: T) => string;
+  };
+  renderExpandedRow?: (row: T) => ReactNode;
 };
 
 export function DataTable<T>({
@@ -32,6 +38,8 @@ export function DataTable<T>({
   emptyMessage,
   error,
   renderActions,
+  rowExpansion,
+  renderExpandedRow,
 }: DataTableProps<T>) {
   const [search, setSearch] = useState("");
   const [pageSize, setPageSize] = useState(5);
@@ -70,10 +78,11 @@ export function DataTable<T>({
         />
       </div>
       {error && <p role="alert">{error}</p>}
-      <div className="table-container">
+      <div className={rowExpansion ? "table-container expandable-table" : "table-container"}>
         <table>
           <thead>
             <tr>
+              {rowExpansion && <th className="expand-column" aria-label="Expandir fila" />}
               {columns.map(({ field, label }) => {
                 const direction = sort?.field === field ? sort.direction : 0;
                 const SortIcon =
@@ -107,18 +116,51 @@ export function DataTable<T>({
             </tr>
           </thead>
           <tbody>
-            {rows.slice((current - 1) * pageSize, current * pageSize).map((row) => (
-              <tr key={rowKey(row)}>
-                {columns.map(({ field, render }) => (
-                  <td key={field}>{render ? render(row) : String(row[field] ?? "")}</td>
-                ))}
-                {renderActions && (
-                  <td className="action-column">
-                    <div className="actions">{renderActions(row)}</div>
-                  </td>
-                )}
-              </tr>
-            ))}
+            {rows.slice((current - 1) * pageSize, current * pageSize).map((row) => {
+              const key = rowKey(row);
+              const expanded = rowExpansion?.expandedKey === key;
+
+              return (
+                <Fragment key={key}>
+                  <tr>
+                    {rowExpansion && (
+                      <td className="expand-column">
+                        <Button
+                          variant="icon"
+                          className="expand-button"
+                          aria-label={rowExpansion.getLabel(row)}
+                          aria-expanded={expanded}
+                          onClick={() => rowExpansion.onChange(expanded ? undefined : key)}
+                        >
+                          <ChevronRight size={18} aria-hidden="true" />
+                        </Button>
+                      </td>
+                    )}
+
+                    {columns.map(({ field, render }) => (
+                      <td key={field}>{render ? render(row) : String(row[field] ?? "")}</td>
+                    ))}
+
+                    {renderActions && (
+                      <td className="action-column">
+                        <div className="actions">{renderActions(row)}</div>
+                      </td>
+                    )}
+                  </tr>
+
+                  {expanded && renderExpandedRow && (
+                    <tr className="expanded-row">
+                      <td
+                        className="expanded-cell"
+                        colSpan={columns.length + (renderActions ? 1 : 0) + 1}
+                      >
+                        {renderExpandedRow(row)}
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              );
+            })}
           </tbody>
         </table>
       </div>

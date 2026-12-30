@@ -7,7 +7,6 @@ import type { Category, CatalogSelection } from "./types";
 
 const operationLabels = {
   add: "Agregar",
-  view: "Ver",
   edit: "Editar",
   activate: "Reactivar",
   deactivate: "Desactivar",
@@ -65,7 +64,6 @@ export function Editor({ selection, categories, close, onComplete }: EditorProps
       {selection.entity === "category" ? (
         <CategoryForm
           category={selection.action === "add" ? undefined : selection.category}
-          readOnly={action === "view"}
           close={close}
           onComplete={onComplete}
         />
@@ -74,7 +72,6 @@ export function Editor({ selection, categories, close, onComplete }: EditorProps
           subcategory={selection.action === "add" ? undefined : selection.subcategory}
           defaultCategoryId={selection.action === "add" ? selection.defaultCategoryId : undefined}
           categories={categories}
-          readOnly={action === "view"}
           close={close}
           onComplete={onComplete}
         />
