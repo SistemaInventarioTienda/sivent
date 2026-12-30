@@ -20,7 +20,7 @@ type DataTableProps<T> = {
   matches: (row: T, term: string) => boolean;
   emptyMessage: string;
   error?: string;
-  actions?: (row: T) => ReactNode;
+  renderActions?: (row: T) => ReactNode;
 };
 
 export function DataTable<T>({
@@ -31,7 +31,7 @@ export function DataTable<T>({
   matches,
   emptyMessage,
   error,
-  actions,
+  renderActions,
 }: DataTableProps<T>) {
   const [search, setSearch] = useState("");
   const [pageSize, setPageSize] = useState(5);
@@ -103,7 +103,7 @@ export function DataTable<T>({
                   </th>
                 );
               })}
-              {actions && <th className="action-column">Acciones</th>}
+              {renderActions && <th className="action-column">Acciones</th>}
             </tr>
           </thead>
           <tbody>
@@ -112,9 +112,9 @@ export function DataTable<T>({
                 {columns.map(({ field, render }) => (
                   <td key={field}>{render ? render(row) : String(row[field] ?? "")}</td>
                 ))}
-                {actions && (
+                {renderActions && (
                   <td className="action-column">
-                    <div className="actions">{actions(row)}</div>
+                    <div className="actions">{renderActions(row)}</div>
                   </td>
                 )}
               </tr>

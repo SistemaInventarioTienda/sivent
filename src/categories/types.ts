@@ -29,3 +29,11 @@ export interface CategoryFilters {
 export interface SubcategoryFilters extends CategoryFilters {
   categoryId?: number;
 }
+
+export type CatalogOperation = "view" | "edit" | "activate" | "deactivate";
+
+export type CatalogSelection =
+  | { entity: "category"; action: "add" }
+  | { entity: "subcategory"; action: "add"; defaultCategoryId?: number }
+  | { entity: "category"; action: CatalogOperation; category: Category }
+  | { entity: "subcategory"; action: CatalogOperation; subcategory: Subcategory };

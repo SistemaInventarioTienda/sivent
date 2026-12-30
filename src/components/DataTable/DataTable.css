@@ -107,7 +107,8 @@ td.action-column {
   --table-action-background: color-mix(in srgb, var(--accent) 12%, var(--surface));
 }
 
-.action-column .table-action--permissions {
+.action-column .table-action--permissions,
+.action-column .table-action--activate {
   --table-action-color: var(--success);
   --table-action-background: var(--success-background);
 }

@@ -85,7 +85,7 @@ export default function Users({
         matches={matchesUser}
         emptyMessage="No se encontraron usuarios."
         error={error}
-        actions={(u) =>
+        renderActions={(u) =>
           (
             [
               ["view", Eye, true],
