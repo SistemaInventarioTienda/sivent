@@ -1,10 +1,10 @@
 use super::*;
-use crate::db::{conexion, migraciones};
+use crate::db::{connection, migrations};
 
 fn base() -> Connection {
-    let mut db = conexion::abrir_en_memoria().unwrap();
+    let mut db = connection::abrir_en_memoria().unwrap();
 
-    migraciones::ejecutar(&mut db, crate::MIGRATIONS).unwrap();
+    migrations::ejecutar(&mut db, crate::MIGRATIONS).unwrap();
 
     db.execute_batch(
         "INSERT INTO users (
