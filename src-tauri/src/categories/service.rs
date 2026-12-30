@@ -28,7 +28,7 @@ fn validate_subcategory(data: &mut SubcategoryData) -> AppResult<String> {
     if !data
         .name
         .chars()
-        .all(|character| (character.is_alphabetic() || character == ' '))
+        .all(|character| character.is_alphabetic() || character == ' ')
     {
         return Err("El nombre de la subcategoría solo puede contener letras y espacios.".into());
     }
@@ -92,3 +92,6 @@ pub fn edit_subcategory(db: &Connection, id: i64, mut data: SubcategoryData) -> 
 
     repo::edit_subcategory(db, id, &data, &name_key)
 }
+
+#[cfg(test)]
+mod tests;
