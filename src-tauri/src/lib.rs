@@ -8,12 +8,15 @@ use tauri::Manager;
 /// Shared SQLite connection protected by a mutex.
 pub struct Database(pub Mutex<rusqlite::Connection>);
 
+mod customers;
 mod hacienda;
+mod operation;
 mod users;
 use users::commands;
 const MIGRATIONS: &[&str] = &[
     include_str!("db/001_users.sql"),
     include_str!("db/002_english_schema.sql"),
+    include_str!("db/003_customers.sql"),
 ];
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -30,6 +33,10 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            customers::commands::list_customers,
+            customers::commands::create_customer,
+            customers::commands::edit_customer,
+            customers::commands::set_customer_active,
             commands::state,
             commands::login,
             commands::logout,

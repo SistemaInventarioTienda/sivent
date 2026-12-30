@@ -54,7 +54,7 @@ pub fn logout(db: &Connection) -> AppResult<()> {
     repo::close(db)
 }
 
-fn session(db: &Connection) -> AppResult<User> {
+pub(crate) fn session(db: &Connection) -> AppResult<User> {
     repo::current(db)?.ok_or_else(|| "Inicia sesión de nuevo.".into())
 }
 

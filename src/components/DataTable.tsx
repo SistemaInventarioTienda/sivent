@@ -18,6 +18,7 @@ type DataTableProps<T> = {
   matches: (row: T, term: string) => boolean;
   emptyMessage: string;
   error?: string;
+  renderFilter?: (resetPage: () => void) => ReactNode;
   actions?: (row: T) => ReactNode;
 };
 
@@ -28,6 +29,7 @@ export function DataTable<T>({
   searchLabel,
   matches,
   emptyMessage,
+  renderFilter,
   error,
   actions,
 }: DataTableProps<T>) {
@@ -59,6 +61,7 @@ export function DataTable<T>({
             goTo(1);
           }}
         />
+        {renderFilter?.(() => goTo(1))}
         <SelectField
           label="Mostrar "
           suffix=" por página"

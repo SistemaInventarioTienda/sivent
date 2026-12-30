@@ -7,17 +7,20 @@ export function Form({
   children,
   onSave,
   onCancel,
+  noValidate,
   buttonText = "Guardar",
 }: {
   children: ReactNode;
   onSave?: Action;
   onCancel?: () => void;
+  noValidate?: boolean;
   buttonText?: string;
 }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   return (
     <form
+      noValidate={noValidate}
       onSubmit={async (e) => {
         e.preventDefault();
         if (!onSave || busy) return;
