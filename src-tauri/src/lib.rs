@@ -2,7 +2,7 @@ pub mod db;
 
 use std::sync::Mutex;
 
-use db::{conexion, migraciones};
+use db::{connection, migrations};
 use tauri::Manager;
 
 /// Shared SQLite connection protected by a mutex.
@@ -23,8 +23,8 @@ pub fn run() {
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
-            let mut conn = conexion::abrir(&dir.join(conexion::NOMBRE_BD))?;
-            migraciones::ejecutar(&mut conn, MIGRATIONS)?;
+            let mut conn = connection::abrir(&dir.join(connection::NOMBRE_BD))?;
+            migrations::ejecutar(&mut conn, MIGRATIONS)?;
             users::restore(&conn)?;
             app.manage(Database(Mutex::new(conn)));
             Ok(())
