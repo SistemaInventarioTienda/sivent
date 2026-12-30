@@ -104,3 +104,25 @@ it("hides Users without permission", async () => {
   await screen.findByRole("button", { name: "Inicio" });
   expect(screen.queryByRole("button", { name: "Usuarios" })).toBeNull();
 });
+
+it("collapses and expands the sidebar", async () => {
+  ipc.mockResolvedValueOnce(session);
+  render(<App />);
+
+  const toggle = await screen.findByRole("button", { name: "Alternar menú" });
+  const sidebar = screen.getByRole("complementary");
+  const initiallyExpanded = window.innerWidth >= 1000;
+
+  expect(toggle).toHaveAttribute("aria-controls", "app-sidebar");
+  expect(sidebar).toHaveAttribute("id", "app-sidebar");
+  expect(toggle).toHaveAttribute("aria-expanded", String(initiallyExpanded));
+
+  fireEvent.click(toggle);
+
+  expect(toggle).toHaveAttribute("aria-expanded", String(!initiallyExpanded));
+  expect(screen.getByRole("button", { name: "Inicio" })).toBeInTheDocument();
+
+  fireEvent.click(toggle);
+
+  expect(toggle).toHaveAttribute("aria-expanded", String(initiallyExpanded));
+});

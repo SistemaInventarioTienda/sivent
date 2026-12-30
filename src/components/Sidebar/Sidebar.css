@@ -1,0 +1,95 @@
+.sidebar {
+  --sidebar-compact-width: 100px;
+  --sidebar-inline-padding: 12px;
+  --sidebar-icon-size: 24px;
+  --sidebar-item-padding: calc(
+    (var(--sidebar-compact-width) - var(--sidebar-icon-size)) / 2 - var(--sidebar-inline-padding)
+  );
+  --sidebar-transition: 240ms ease;
+
+  background: var(--navy);
+  color: white;
+  flex: none;
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px var(--sidebar-inline-padding);
+  overflow: hidden;
+  transition: width var(--sidebar-transition);
+}
+.sidebar strong {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  justify-content: flex-start;
+  padding-inline: var(--sidebar-item-padding);
+  font-size: 22px;
+  gap: 16px;
+  transition: gap var(--sidebar-transition);
+}
+.sidebar button {
+  background: transparent;
+  color: var(--surface);
+  justify-content: flex-start;
+  padding: 14px var(--sidebar-item-padding);
+  font-size: 16px;
+  gap: 16px;
+  transition:
+    gap var(--sidebar-transition),
+    background-color 150ms ease;
+}
+.sidebar svg {
+  width: var(--sidebar-icon-size);
+  height: var(--sidebar-icon-size);
+  flex-shrink: 0;
+}
+.sidebar strong > span,
+.sidebar button > span {
+  min-width: 0;
+  max-width: 170px;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    max-width var(--sidebar-transition),
+    opacity var(--sidebar-transition),
+    transform var(--sidebar-transition);
+}
+.sidebar button:hover,
+.sidebar button[aria-current="true"] {
+  background: #ffffff24;
+}
+.sidebar button:last-child {
+  margin-top: auto;
+}
+.compact .sidebar {
+  width: var(--sidebar-compact-width);
+}
+.compact .sidebar strong,
+.compact .sidebar button {
+  gap: 0;
+}
+.compact .sidebar strong > span,
+.compact .sidebar button > span {
+  max-width: 0;
+  opacity: 0;
+  transform: translateX(-6px);
+}
+
+@media (max-width: 620px) {
+  .sidebar {
+    --sidebar-compact-width: 66px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar {
+    --sidebar-transition: 0ms;
+  }
+
+  .sidebar button {
+    transition: none;
+  }
+}
