@@ -13,9 +13,8 @@ const fields = [
   ["second_surname", "Segundo Apellido"],
 ] as const;
 
-function displayNumber(value: string, identification = true) {
-  const valid = identification ? /^\d{0,9}$/ : /^\d{0,8}$/;
-  return valid.test(value) ? formatIdentification(value, identification) : value;
+function displayIdentification(value: string) {
+  return /^\d{0,9}$/.test(value) ? formatIdentification(value) : value;
 }
 
 export function CustomerForm({
@@ -60,7 +59,7 @@ export function CustomerForm({
           required
           readOnly={!!customer}
           placeholder="0-0000-0000"
-          value={displayNumber(identification)}
+          value={displayIdentification(identification)}
           onChange={(e) => setIdentification(e.target.value.replace(/-/g, ""))}
         />
         {fields.map(([key, label]) => (
@@ -103,14 +102,11 @@ export function CustomerForm({
               required
               placeholder="0000-0000"
               readOnly={readOnly}
-              value={displayNumber(value, false)}
-              onChange={(e) =>
-                setPhones(
-                  phones.map((p) =>
-                    p.id === id ? { id, value: e.target.value.replace(/-/g, "") } : p,
-                  ),
-                )
-              }
+              value={formatIdentification(value, false)}
+              onChange={(e) => {
+                const digits = e.target.value.replace(/\D/g, "").slice(0, 8);
+                setPhones(phones.map((p) => (p.id === id ? { id, value: digits } : p)));
+              }}
             />
             {!readOnly && phones.length > 1 && (
               <Button

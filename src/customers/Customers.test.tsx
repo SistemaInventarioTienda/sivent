@@ -67,6 +67,27 @@ it("allows manual registration after a failed lookup", async () => {
   await waitFor(() => expect(ipc).toHaveBeenCalledWith("create_customer", { data }));
 });
 
+it("limits added phones to eight digits in the field and the saved data", async () => {
+  await open();
+  ipc.mockResolvedValueOnce(undefined).mockResolvedValueOnce([]);
+  fireEvent.click(screen.getByLabelText("Editar Ana Díaz Mora"));
+  fireEvent.click(screen.getByText("Agregar teléfono"));
+  change("Teléfono 3", "abc");
+  expect(screen.getByLabelText("Teléfono 3")).toHaveValue("");
+  change("Teléfono 3", "1234-5678");
+  change("Teléfono 3", "1234-56789");
+  expect(screen.getByLabelText("Teléfono 3")).toHaveValue("1234-5678");
+  change("Teléfono 3", "87a65 B4321-00");
+  expect(screen.getByLabelText("Teléfono 3")).toHaveValue("8765-4321");
+  fireEvent.click(screen.getByText("Guardar"));
+  await waitFor(() =>
+    expect(ipc).toHaveBeenCalledWith("edit_customer", {
+      id: 3,
+      data: { ...data, phones: [...data.phones, "87654321"] },
+    }),
+  );
+});
+
 it("preserves edits on duplicate phone errors", async () => {
   await open();
   ipc.mockRejectedValueOnce("El teléfono 22222222 ya pertenece a otro cliente.");
