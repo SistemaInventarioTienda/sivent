@@ -20,10 +20,51 @@ td.action-column {
   background: var(--background);
   color: var(--navy);
 }
-th button.icon {
-  font-weight: 600;
+.table-container th .sort-button {
+  width: 100%;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 6px;
+  color: var(--navy);
   font-size: 13px;
-  padding: 0;
+  font-weight: 600;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.table-container .sort-indicator {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  opacity: 0.65;
+  transition:
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.table-container th .sort-button:hover {
+  background: var(--surface-muted);
+}
+
+.table-container .sort-button:hover .sort-indicator {
+  opacity: 1;
+}
+
+.table-container th[aria-sort="ascending"],
+.table-container th[aria-sort="descending"] {
+  background: var(--surface-muted);
+}
+
+.table-container th[aria-sort="ascending"] .sort-button,
+.table-container th[aria-sort="descending"] .sort-button {
+  color: var(--accent);
+}
+
+.table-container th[aria-sort="ascending"] .sort-indicator,
+.table-container th[aria-sort="descending"] .sort-indicator {
+  color: var(--accent);
+  opacity: 1;
 }
 td.action-column,
 th.action-column {
@@ -37,5 +78,51 @@ td.action-column {
   background: var(--surface-muted);
 }
 .action-column .actions {
-  gap: 2px;
+  gap: 6px;
+}
+
+.action-column .table-action {
+  --table-action-color: var(--navy);
+  --table-action-background: var(--background);
+
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 8px;
+  background: var(--table-action-background);
+  color: var(--table-action-color);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.action-column .table-action--view {
+  --table-action-color: var(--navy);
+  --table-action-background: var(--background);
+}
+
+.action-column .table-action--edit {
+  --table-action-color: var(--accent);
+  --table-action-background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+.action-column .table-action--permissions {
+  --table-action-color: var(--success);
+  --table-action-background: var(--success-background);
+}
+
+.action-column .table-action--deactivate {
+  --table-action-color: var(--danger);
+  --table-action-background: var(--danger-background);
+}
+
+.action-column .table-action:hover:not(:disabled) {
+  background: var(--table-action-color);
+  color: var(--surface);
+}
+
+.action-column .table-action:focus-visible {
+  outline: 2px solid var(--table-action-color);
+  outline-offset: 2px;
 }

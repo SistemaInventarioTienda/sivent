@@ -16,9 +16,16 @@ it("sorts and filters products across pages without requiring row actions", () =
   );
   expect(screen.queryByText("Acciones")).toBeNull();
   const sort = screen.getByRole("button", { name: "Producto" });
+  const column = screen.getByRole("columnheader", { name: "Producto" });
+
+  expect(column).toHaveAttribute("aria-sort", "none");
+
   fireEvent.click(sort);
+  expect(column).toHaveAttribute("aria-sort", "ascending");
   expect(screen.getAllByRole("cell")[0]).toHaveTextContent("Arroz");
+
   fireEvent.click(sort);
+  expect(column).toHaveAttribute("aria-sort", "descending");
   expect(screen.getAllByRole("cell")[0]).toHaveTextContent("Té");
   expect(screen.getByText("Mostrando 1–5 de 6 registros")).toBeInTheDocument();
 

@@ -1,6 +1,6 @@
 import "./DataTable.css";
 import { useState, type Key, type ReactNode } from "react";
-import { Search, ArrowUpDown } from "lucide-react";
+import { Search, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import { Button } from "../Button";
 import { IconField } from "../Fields";
 import { PageSizeSelect } from "../PageSizeSelect";
@@ -74,28 +74,35 @@ export function DataTable<T>({
         <table>
           <thead>
             <tr>
-              {columns.map(({ field, label }) => (
-                <th
-                  key={field}
-                  aria-sort={
-                    sort?.field === field
-                      ? sort.direction === 1
-                        ? "ascending"
-                        : "descending"
-                      : "none"
-                  }
-                >
-                  <Button
-                    variant="icon"
-                    onClick={() =>
-                      setSort({ field, direction: sort?.field === field ? -sort.direction : 1 })
+              {columns.map(({ field, label }) => {
+                const direction = sort?.field === field ? sort.direction : 0;
+                const SortIcon =
+                  direction === 1 ? ArrowUp : direction === -1 ? ArrowDown : ArrowUpDown;
+
+                return (
+                  <th
+                    key={field}
+                    aria-sort={
+                      direction === 1 ? "ascending" : direction === -1 ? "descending" : "none"
                     }
                   >
-                    {label}
-                    <ArrowUpDown size={14} />
-                  </Button>
-                </th>
-              ))}
+                    <Button
+                      variant="icon"
+                      className="sort-button"
+                      onClick={() => {
+                        setSort((previous) => ({
+                          field,
+                          direction: previous?.field === field ? -previous.direction : 1,
+                        }));
+                        goTo(1);
+                      }}
+                    >
+                      {label}
+                      <SortIcon size={16} className="sort-indicator" aria-hidden="true" />
+                    </Button>
+                  </th>
+                );
+              })}
               {actions && <th className="action-column">Acciones</th>}
             </tr>
           </thead>

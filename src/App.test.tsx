@@ -86,6 +86,10 @@ it("logs in, shows an empty home, searches users and logs out", async () => {
   expect(screen.getByRole("main")).toBeEmptyDOMElement();
   fireEvent.click(buttonText);
   expect(await screen.findByText("1-2345-6789")).toBeInTheDocument();
+
+  expect(screen.getByRole("button", { name: "Ver ana" })).toHaveClass("table-action--view");
+  expect(screen.getByRole("button", { name: "Editar ana" })).toHaveClass("table-action--edit");
+
   expect(screen.queryByLabelText("Desactivar ana")).toBeNull();
   fireEvent.change(screen.getByLabelText("Buscar usuario"), {
     target: { value: "otro" },
