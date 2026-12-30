@@ -1,7 +1,10 @@
 import { useState, useRef, useEffect } from "react";
 import { api, type User } from "./api";
 import { splitName, useHaciendaLookup } from "../common/hacienda";
-import { Form, NewPasswords, formatIdentification, newPassword, type Action } from "./Forms";
+import { Form, type Action } from "../components/Form";
+import { TextField, SelectField } from "../components/Fields";
+import { NewPasswords, newPassword } from "./Passwords";
+import { formatIdentification } from "./formatIdentification";
 
 const fields = {
   identification: "Cédula",
@@ -73,40 +76,36 @@ export function UserForm({
           const numeric = k === "identification" || k === "phone";
           const value = account?.[k] ?? "";
           return (
-            <label key={k}>
-              {fields[k]}
-              <input
-                name={k}
-                ref={
-                  k === "name"
-                    ? name
-                    : k === "first_surname"
-                      ? first_surname
-                      : k === "second_surname"
-                        ? second_surname
-                        : undefined
-                }
-                required
-                readOnly={readOnly || (k === "identification" && !!account)}
-                defaultValue={numeric ? formatIdentification(value, k === "identification") : value}
-                type={k === "email" ? "email" : "text"}
-                minLength={numeric ? (k === "identification" ? 11 : 9) : 3}
-                maxLength={k === "email" ? 100 : 50}
-                inputMode={numeric ? "numeric" : undefined}
-                onChange={
-                  numeric
-                    ? (e) => {
-                        e.target.value = formatIdentification(
-                          e.target.value,
-                          k === "identification",
-                        );
-                        if (k === "identification")
-                          setIdentification(e.target.value.replace(/\D/g, ""));
-                      }
-                    : undefined
-                }
-              />
-            </label>
+            <TextField
+              key={k}
+              label={fields[k]}
+              name={k}
+              ref={
+                k === "name"
+                  ? name
+                  : k === "first_surname"
+                    ? first_surname
+                    : k === "second_surname"
+                      ? second_surname
+                      : undefined
+              }
+              required
+              readOnly={readOnly || (k === "identification" && !!account)}
+              defaultValue={numeric ? formatIdentification(value, k === "identification") : value}
+              type={k === "email" ? "email" : "text"}
+              minLength={numeric ? (k === "identification" ? 11 : 9) : 3}
+              maxLength={k === "email" ? 100 : 50}
+              inputMode={numeric ? "numeric" : undefined}
+              onChange={
+                numeric
+                  ? (e) => {
+                      e.target.value = formatIdentification(e.target.value, k === "identification");
+                      if (k === "identification")
+                        setIdentification(e.target.value.replace(/\D/g, ""));
+                    }
+                  : undefined
+              }
+            />
           );
         })}
         {lookup?.error && <p role="status">{lookup.error}</p>}
@@ -117,28 +116,24 @@ export function UserForm({
         )}
         {!initial && (
           <>
-            <label>
-              Rol
-              <select
-                disabled={readOnly || root}
-                name="role"
-                defaultValue={account?.role ?? "Vendedor"}
-              >
-                <option>Vendedor</option>
-                <option>Administrador</option>
-              </select>
-            </label>
-            <label>
-              Estado
-              <select
-                disabled={readOnly || root}
-                name="state"
-                defaultValue={account?.active === false ? "0" : "1"}
-              >
-                <option value="1">Activo</option>
-                <option value="0">Inactivo</option>
-              </select>
-            </label>
+            <SelectField
+              label="Rol"
+              disabled={readOnly || root}
+              name="role"
+              defaultValue={account?.role ?? "Vendedor"}
+            >
+              <option>Vendedor</option>
+              <option>Administrador</option>
+            </SelectField>
+            <SelectField
+              label="Estado"
+              disabled={readOnly || root}
+              name="state"
+              defaultValue={account?.active === false ? "0" : "1"}
+            >
+              <option value="1">Activo</option>
+              <option value="0">Inactivo</option>
+            </SelectField>
           </>
         )}
         {!account && <NewPasswords />}

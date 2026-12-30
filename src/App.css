@@ -1,8 +1,20 @@
 :root {
   font-family: Poppins, sans-serif;
-  color: #151528;
-  --navy: #05004e;
-  --background: #f5f7fa;
+  --navy: #263e50;
+  --background: #eaf0f2;
+  --surface: #ffffff;
+  --surface-muted: #f3f7f8;
+  --text: #20313b;
+  --text-muted: #526873;
+  --border: #b8c9cf;
+  --accent: #9a482c;
+  --accent-hover: #7c3822;
+  --focus: #a44e30;
+  --success: #236447;
+  --success-background: #e4f2e9;
+  --danger: #a52e35;
+  --danger-background: #fbeaec;
+  color: var(--text);
   background: var(--background);
   accent-color: var(--navy);
 }
@@ -30,8 +42,8 @@ aside strong,
   gap: 8px;
 }
 button {
-  background: var(--navy);
-  color: white;
+  background: var(--accent);
+  color: var(--surface);
   border: 0;
   border-radius: 8px;
   padding: 8px 16px;
@@ -40,7 +52,7 @@ button {
   font-size: 14px;
 }
 button:hover {
-  opacity: 0.82;
+  background: var(--accent-hover);
 }
 button:disabled {
   opacity: 0.5;
@@ -56,7 +68,7 @@ button:disabled {
 }
 .icon:hover,
 .secondary:hover {
-  background: #eef1f8;
+  background: var(--background);
 }
 .center {
   display: flex;
@@ -67,9 +79,9 @@ button:disabled {
   padding: 16px;
 }
 .card {
-  background: white;
+  background: var(--surface);
   border-radius: 16px;
-  box-shadow: 0 4px 12px #0001;
+  box-shadow: 0 4px 12px #263e5014;
   padding: 16px;
 }
 .login-card {
@@ -109,21 +121,21 @@ form {
   font-size: 16px;
 }
 .remember {
-  border-top: 1px solid #ccc;
+  border-top: 1px solid var(--border);
   padding-top: 16px;
-  color: black;
+  color: var(--text);
 }
 input:not([type="checkbox"]),
 select {
   width: 100%;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 12px;
   background: var(--background);
   color: inherit;
 }
 input:read-only:not([type="checkbox"]) {
-  background: #e9ecef;
+  background: #dce6e9;
 }
 input[type="checkbox"] {
   width: 16px;
@@ -133,7 +145,8 @@ input[type="checkbox"] {
 }
 input:focus,
 select:focus {
-  outline: 2px solid #05004e44;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 .field {
   position: relative;
@@ -152,7 +165,7 @@ select:focus {
   padding: 12px 40px;
   border-radius: 16px;
   border-color: var(--navy);
-  color: black;
+  color: var(--text);
 }
 .grid {
   display: grid;
@@ -168,7 +181,7 @@ select:focus {
   align-self: end;
 }
 [role="alert"] {
-  color: #b71c1c;
+  color: var(--danger);
   font-size: 14px;
 }
 footer {
@@ -194,6 +207,8 @@ aside strong {
   font-size: 22px;
 }
 aside button {
+  background: transparent;
+  color: var(--surface);
   justify-content: flex-start;
   padding: 14px;
   font-size: 16px;
@@ -225,7 +240,7 @@ header,
 }
 header {
   height: 80px;
-  background: white;
+  background: var(--surface);
   padding: 0 30px;
 }
 header button:first-child {
@@ -243,11 +258,21 @@ header button:first-child {
 }
 .row p {
   margin: 4px 0 0;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 .row select {
   width: auto;
 }
 .row .field {
   width: 50%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #c8dce4;
+  color: var(--text);
 }

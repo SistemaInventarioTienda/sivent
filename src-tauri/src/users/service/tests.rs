@@ -1,21 +1,21 @@
 use super::*;
-use crate::db::{conexion, migraciones};
+use crate::db::{connection, migrations};
 
 fn base() -> Connection {
-    let mut db = conexion::abrir_en_memoria().unwrap();
-    migraciones::ejecutar(&mut db, crate::MIGRATIONS).unwrap();
+    let mut db = connection::abrir_en_memoria().unwrap();
+    migrations::ejecutar(&mut db, crate::MIGRATIONS).unwrap();
     repo::restore(&db).unwrap();
     db
 }
 
 #[test]
 fn migrates_existing_users_and_permissions() {
-    let mut db = conexion::abrir_en_memoria().unwrap();
-    migraciones::ejecutar(&mut db, &crate::MIGRATIONS[..1]).unwrap();
+    let mut db = connection::abrir_en_memoria().unwrap();
+    migrations::ejecutar(&mut db, &crate::MIGRATIONS[..1]).unwrap();
     db.execute_batch("INSERT INTO usuarios VALUES
         (1,'123456789','Ana','Díaz','Pérez','ana@example.com','88888888','ana','hash','Administrador',1);
         INSERT INTO usuario_permiso VALUES (1,'Usuarios');").unwrap();
-    migraciones::ejecutar(&mut db, crate::MIGRATIONS).unwrap();
+    migrations::ejecutar(&mut db, crate::MIGRATIONS).unwrap();
     repo::restore(&db).unwrap();
     let users = repo::find(&db, Some(1)).unwrap();
     assert_eq!(users[0].data.username, "ana");
