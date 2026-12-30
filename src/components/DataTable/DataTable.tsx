@@ -1,8 +1,10 @@
 import "./DataTable.css";
 import { useState, type Key, type ReactNode } from "react";
-import { Search, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, ArrowUpDown } from "lucide-react";
 import { Button } from "../Button";
-import { IconField, SelectField } from "../Fields";
+import { IconField } from "../Fields";
+import { PageSizeSelect } from "../PageSizeSelect";
+import { Pagination } from "../Pagination";
 
 export type Column<T> = {
   field: keyof T & string;
@@ -59,19 +61,13 @@ export function DataTable<T>({
             goTo(1);
           }}
         />
-        <SelectField
-          label="Mostrar "
-          suffix=" por página"
+        <PageSizeSelect
           value={pageSize}
-          onChange={(e) => {
-            setPageSize(Number(e.target.value));
+          onChange={(value) => {
+            setPageSize(value);
             goTo(1);
           }}
-        >
-          {[5, 10, 15].map((n) => (
-            <option key={n}>{n}</option>
-          ))}
-        </SelectField>
+        />
       </div>
       {error && <p role="alert">{error}</p>}
       <div className="table-container">
@@ -120,19 +116,7 @@ export function DataTable<T>({
         </table>
       </div>
       {!rows.length && !error && <p>{emptyMessage}</p>}
-      <footer>
-        <Button aria-label="Anterior" disabled={current === 1} onClick={() => goTo(current - 1)}>
-          <ChevronLeft size={16} />
-        </Button>
-        {current} / {total}
-        <Button
-          aria-label="Siguiente"
-          disabled={current === total}
-          onClick={() => goTo(current + 1)}
-        >
-          <ChevronRight size={16} />
-        </Button>
-      </footer>
+      <Pagination page={current} pageSize={pageSize} totalRecords={rows.length} onChange={goTo} />
     </>
   );
 }

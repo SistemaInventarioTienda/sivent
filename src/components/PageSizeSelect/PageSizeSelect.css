@@ -1,0 +1,69 @@
+.page-size-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.page-size-select .page-size-select-control {
+  min-width: 74px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.page-size-select-control .MuiSelect-select {
+  padding: 8px 32px 8px 12px;
+}
+
+.page-size-select-control .MuiOutlinedInput-notchedOutline {
+  border-color: var(--border);
+}
+
+.page-size-select-control:hover .MuiOutlinedInput-notchedOutline {
+  border-color: var(--navy);
+}
+
+.page-size-select-control.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: var(--focus);
+}
+
+.page-size-select-control .MuiSelect-icon {
+  color: var(--navy);
+}
+
+.page-size-select-menu.MuiPaper-root {
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 6px 20px #263e5020;
+}
+
+.page-size-select-menu .MuiMenuItem-root {
+  min-height: 36px;
+  border-radius: 8px;
+  color: var(--text);
+  font-family: Poppins, sans-serif;
+  font-size: 13px;
+  transition: background-color 150ms ease;
+}
+
+.page-size-select-menu .MuiMenuItem-root:hover {
+  background: var(--surface-muted);
+}
+
+.page-size-select-menu .MuiMenuItem-root.Mui-selected {
+  background: var(--background);
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.page-size-select-menu .MuiMenuItem-root.Mui-selected:hover {
+  background: var(--border);
+}

@@ -20,14 +20,28 @@ it("sorts and filters products across pages without requiring row actions", () =
   expect(screen.getAllByRole("cell")[0]).toHaveTextContent("Arroz");
   fireEvent.click(sort);
   expect(screen.getAllByRole("cell")[0]).toHaveTextContent("Té");
+  expect(screen.getByText("Mostrando 1–5 de 6 registros")).toBeInTheDocument();
+
   fireEvent.click(screen.getByLabelText("Siguiente"));
   expect(screen.getAllByRole("cell")).toHaveLength(1);
   expect(screen.getByRole("cell")).toHaveTextContent("Arroz");
+  expect(screen.getByText("Mostrando 6–6 de 6 registros")).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: "Página 1" }));
+  expect(screen.getAllByRole("cell")).toHaveLength(5);
+  expect(screen.getByLabelText("Anterior")).toBeDisabled();
+
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: " CAFÉ " } });
   expect(screen.getByRole("cell")).toHaveTextContent("Café");
+  expect(screen.getByText("Mostrando 1–1 de 1 registros")).toBeInTheDocument();
+
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
   expect(screen.getByLabelText("Anterior")).toBeDisabled();
-  fireEvent.change(screen.getByRole("combobox"), { target: { value: "10" } });
+
+  fireEvent.mouseDown(screen.getByRole("combobox", { name: "Registros por página" }));
+  fireEvent.click(screen.getByRole("option", { name: "10" }));
+
   expect(screen.getAllByRole("cell")).toHaveLength(6);
+  expect(screen.getByText("Mostrando 1–6 de 6 registros")).toBeInTheDocument();
   expect(screen.getByLabelText("Siguiente")).toBeDisabled();
 });
