@@ -26,13 +26,20 @@ try {
   )
     .split("\0")
     .filter(
-      (file) => !excluded.has(file.split("/")[0]) && extensions.has(extname(file).toLowerCase()),
+      (file) =>
+        !excluded.has(file.split("/")[0]) &&
+        extensions.has(extname(file).toLowerCase()),
     );
 
   let errors = false;
   for (const file of files) {
-    const content = execFileSync("git", ["show", `:${file}`], { encoding: "utf8" });
-    const lines = content === "" ? 0 : content.split("\n").length - Number(content.endsWith("\n"));
+    const content = execFileSync("git", ["show", `:${file}`], {
+      encoding: "utf8",
+    });
+    const lines =
+      content === ""
+        ? 0
+        : content.split("\n").length - Number(content.endsWith("\n"));
     if (lines > limit) {
       console.error(`${file}: ${lines} lines (maximum: ${limit}).`);
       errors = true;

@@ -28,7 +28,9 @@ it("offers first administrator setup when the database is empty", async () => {
     .mockResolvedValueOnce(login);
   render(<App />);
   expect(await screen.findByText("Crear primer administrador")).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText("Cédula"), { target: { value: "123456789" } });
+  fireEvent.change(screen.getByLabelText("Cédula"), {
+    target: { value: "123456789" },
+  });
   expect(screen.getByDisplayValue("1-2345-6789")).toBeInTheDocument();
   for (const [field, value] of Object.entries({
     Nombre: account.name,
@@ -43,7 +45,9 @@ it("offers first administrator setup when the database is empty", async () => {
     fireEvent.change(screen.getByLabelText(field), { target: { value } });
   fireEvent.click(screen.getByText("Crear administrador"));
   expect(await screen.findByRole("alert")).toHaveTextContent("Las contraseñas no coinciden");
-  fireEvent.change(screen.getByLabelText("Confirmar contraseña"), { target: { value: "prueba" } });
+  fireEvent.change(screen.getByLabelText("Confirmar contraseña"), {
+    target: { value: "prueba" },
+  });
   fireEvent.click(screen.getByText("Crear administrador"));
   expect(await screen.findByText("Iniciar Sesión")).toBeInTheDocument();
   expect(ipc).toHaveBeenCalledWith("create", {
@@ -65,8 +69,12 @@ it("logs in, shows an empty home, searches users and logs out", async () => {
     .mockResolvedValueOnce([account])
     .mockResolvedValueOnce(undefined);
   render(<App />);
-  fireEvent.change(await screen.findByLabelText("Usuario"), { target: { value: "ana" } });
-  fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: "prueba" } });
+  fireEvent.change(await screen.findByLabelText("Usuario"), {
+    target: { value: "ana" },
+  });
+  fireEvent.change(screen.getByLabelText("Contraseña"), {
+    target: { value: "prueba" },
+  });
   fireEvent.click(screen.getByRole("checkbox"));
   fireEvent.click(screen.getByText("Iniciar Sesión"));
   const buttonText = await screen.findByRole("button", { name: "Usuarios" });
@@ -79,14 +87,19 @@ it("logs in, shows an empty home, searches users and logs out", async () => {
   fireEvent.click(buttonText);
   expect(await screen.findByText("1-2345-6789")).toBeInTheDocument();
   expect(screen.queryByLabelText("Desactivar ana")).toBeNull();
-  fireEvent.change(screen.getByLabelText("Buscar usuario"), { target: { value: "otro" } });
+  fireEvent.change(screen.getByLabelText("Buscar usuario"), {
+    target: { value: "otro" },
+  });
   expect(screen.getByText("No se encontraron usuarios.")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
   expect(await screen.findByText("Iniciar Sesión")).toBeInTheDocument();
 });
 
 it("hides Users without permission", async () => {
-  ipc.mockResolvedValueOnce({ ...session, account: { ...account, permissions: [] } });
+  ipc.mockResolvedValueOnce({
+    ...session,
+    account: { ...account, permissions: [] },
+  });
   render(<App />);
   await screen.findByRole("button", { name: "Inicio" });
   expect(screen.queryByRole("button", { name: "Usuarios" })).toBeNull();

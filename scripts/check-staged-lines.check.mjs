@@ -6,7 +6,9 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-const script = fileURLToPath(new URL("./check-staged-lines.mjs", import.meta.url));
+const script = fileURLToPath(
+  new URL("./check-staged-lines.mjs", import.meta.url),
+);
 
 test("checks staged content, the limit, and deletions", () => {
   const dir = mkdtempSync(join(tmpdir(), "sivent-lines-"));
@@ -14,8 +16,10 @@ test("checks staged content, the limit, and deletions", () => {
   delete env.GIT_DIR;
   delete env.GIT_WORK_TREE;
   delete env.GIT_INDEX_FILE;
-  const git = (...args) => execFileSync("git", args, { cwd: dir, env, stdio: "pipe" });
-  const validate = () => spawnSync(process.execPath, [script], { cwd: dir, env, encoding: "utf8" });
+  const git = (...args) =>
+    execFileSync("git", args, { cwd: dir, env, stdio: "pipe" });
+  const validate = () =>
+    spawnSync(process.execPath, [script], { cwd: dir, env, encoding: "utf8" });
 
   try {
     git("init");
@@ -34,7 +38,11 @@ test("checks staged content, the limit, and deletions", () => {
       writeFileSync(join(dir, folder, "example.js"), "line\n".repeat(301));
       git("add", `${folder}/example.js`);
     }
-    assert.equal(validate().status, 0, "excludes documentation and configuration directories");
+    assert.equal(
+      validate().status,
+      0,
+      "excludes documentation and configuration directories",
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
