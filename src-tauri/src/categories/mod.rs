@@ -1,5 +1,6 @@
+pub mod commands;
 mod repository;
-pub mod service;
+mod service;
 
 use serde::{Deserialize, Serialize};
 
