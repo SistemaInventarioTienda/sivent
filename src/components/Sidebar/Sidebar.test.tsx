@@ -41,6 +41,26 @@ it("hides pages without permission", () => {
 
   expect(screen.getByRole("button", { name: "Inicio" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Usuarios" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Categorías" })).toBeNull();
+});
+
+it("navigates to categories when the user has permission", () => {
+  const onNavigate = vi.fn();
+
+  render(
+    <Sidebar
+      activePage="home"
+      permissions={["Categorías"]}
+      onNavigate={onNavigate}
+      onLogout={vi.fn()}
+    />,
+  );
+
+  expect(screen.queryByRole("button", { name: "Usuarios" })).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Categorías" }));
+
+  expect(onNavigate).toHaveBeenCalledWith("categories");
 });
 
 it("requests logout when the logout button is clicked", () => {

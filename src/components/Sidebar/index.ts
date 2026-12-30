@@ -1,2 +1,2 @@
-export { Sidebar } from "./Sidebar";
+export { Sidebar, canAccessPage } from "./Sidebar";
 export type { SidebarPage } from "./Sidebar";

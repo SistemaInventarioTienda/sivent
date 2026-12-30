@@ -1,4 +1,4 @@
-import { House, Users, LogOut, ShoppingBag } from "lucide-react";
+import { House, Users, Tags, LogOut, ShoppingBag } from "lucide-react";
 import { Button } from "../Button";
 import "./Sidebar.css";
 
@@ -15,9 +15,22 @@ const navigationItems = [
     Icon: Users,
     permission: "Usuarios",
   },
+  {
+    page: "categories",
+    label: "Categorías",
+    Icon: Tags,
+    permission: "Categorías",
+  },
 ] as const;
 
 export type SidebarPage = (typeof navigationItems)[number]["page"];
+
+export function canAccessPage(page: SidebarPage, permissions: readonly string[]): boolean {
+  return navigationItems.some(
+    (item) =>
+      item.page === page && (item.permission === null || permissions.includes(item.permission)),
+  );
+}
 
 type SidebarProps = {
   activePage: SidebarPage;
@@ -35,7 +48,7 @@ export function Sidebar({ activePage, permissions, onNavigate, onLogout }: Sideb
       </strong>
 
       {navigationItems
-        .filter(({ permission }) => permission === null || permissions.includes(permission))
+        .filter(({ page }) => canAccessPage(page, permissions))
         .map(({ page, label, Icon }) => (
           <Button
             key={page}

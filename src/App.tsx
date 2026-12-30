@@ -2,13 +2,14 @@ import { useState, useEffect, useCallback } from "react";
 import { Menu, UserCircle, KeyRound } from "lucide-react";
 import { Modal } from "./components/Modal/Modal";
 import { Button } from "./components/Button/Button";
-import { Sidebar, type SidebarPage } from "./components/Sidebar";
+import { Sidebar, canAccessPage, type SidebarPage } from "./components/Sidebar";
 import { errorMessage } from "./common/errorMessage";
 import { formatIdentification } from "./users/formatIdentification";
 import { api, type AppState } from "./users/api";
 import { Login, ChangePassword } from "./users/Forms";
 import { UserForm } from "./users/UserForm";
 import Users from "./users/Users";
+import Categories from "./categories/Categories";
 import "@fontsource/poppins/latin-400.css";
 import "@fontsource/poppins/latin-600.css";
 import "@fontsource/poppins/latin-700.css";
@@ -71,11 +72,12 @@ export default function App() {
         }}
       />
     );
-  const authorized = u.permissions.includes("Usuarios");
+  const currentPage = canAccessPage(activePage, u.permissions) ? activePage : "home";
+
   return (
     <div className={compact ? "application compact" : "application"}>
       <Sidebar
-        activePage={activePage}
+        activePage={currentPage}
         permissions={u.permissions}
         onNavigate={setActivePage}
         onLogout={async () => {
@@ -103,9 +105,11 @@ export default function App() {
           </Button>
         </header>
         <main>
-          {activePage === "users" && authorized && (
+          {currentPage === "users" && (
             <Users account={u} modules={state.modules} refresh={refresh} />
           )}
+
+          {currentPage === "categories" && <Categories />}
         </main>
       </div>
       {profile === "profile" && (
