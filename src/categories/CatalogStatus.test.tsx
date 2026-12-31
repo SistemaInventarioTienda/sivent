@@ -34,6 +34,8 @@ it("deactivates and reactivates a category", async () => {
 
   fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Desactivar" }));
 
+  await waitFor(() => expect(screen.queryByText("Alimentos")).toBeNull());
+  fireEvent.change(screen.getByLabelText("Estado"), { target: { value: "all" } });
   const reactivate = await screen.findByRole("button", {
     name: "Reactivar Alimentos",
   });
@@ -125,6 +127,7 @@ it("prevents adding subcategories to an inactive category", async () => {
 
   render(<Categories />);
 
+  fireEvent.change(await screen.findByLabelText("Estado"), { target: { value: "inactive" } });
   fireEvent.click(await screen.findByRole("button", { name: "Subcategorías de Alimentos" }));
 
   const panel = screen.getByRole("region", {

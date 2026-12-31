@@ -9,6 +9,7 @@ import { api, type AppState } from "./users/api";
 import { Login, ChangePassword } from "./users/Forms";
 import { UserForm } from "./users/UserForm";
 import Users from "./users/Users";
+import Customers from "./customers/Customers";
 import Categories from "./categories/Categories";
 import "@fontsource/poppins/latin-400.css";
 import "@fontsource/poppins/latin-600.css";
@@ -110,6 +111,7 @@ export default function App() {
           )}
 
           {currentPage === "categories" && <Categories />}
+          {currentPage === "customers" && <Customers />}
         </main>
       </div>
       {profile === "profile" && (

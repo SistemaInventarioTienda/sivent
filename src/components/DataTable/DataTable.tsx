@@ -21,6 +21,7 @@ type DataTableProps<T> = {
   emptyMessage: string;
   error?: string;
   renderActions?: (row: T) => ReactNode;
+  renderFilter?: (reset: () => void) => ReactNode;
   rowExpansion?: {
     expandedKey?: Key;
     onChange: (key: Key | undefined) => void;
@@ -38,6 +39,7 @@ export function DataTable<T>({
   emptyMessage,
   error,
   renderActions,
+  renderFilter,
   rowExpansion,
   renderExpandedRow,
 }: DataTableProps<T>) {
@@ -57,7 +59,7 @@ export function DataTable<T>({
 
   return (
     <>
-      <div className="row">
+      <div className="row table-toolbar">
         <IconField
           icon={<Search size={18} />}
           type="search"
@@ -69,13 +71,16 @@ export function DataTable<T>({
             goTo(1);
           }}
         />
-        <PageSizeSelect
-          value={pageSize}
-          onChange={(value) => {
-            setPageSize(value);
-            goTo(1);
-          }}
-        />
+        <div className="table-toolbar-controls">
+          {renderFilter?.(() => goTo(1))}
+          <PageSizeSelect
+            value={pageSize}
+            onChange={(value) => {
+              setPageSize(value);
+              goTo(1);
+            }}
+          />
+        </div>
       </div>
       {error && <p role="alert">{error}</p>}
       <div className={rowExpansion ? "table-container expandable-table" : "table-container"}>

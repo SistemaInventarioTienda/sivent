@@ -9,7 +9,9 @@ use tauri::Manager;
 pub struct Database(pub Mutex<rusqlite::Connection>);
 
 mod categories;
+mod customers;
 mod hacienda;
+mod operation;
 mod users;
 
 use categories::commands as category_commands;
@@ -30,6 +32,10 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            customers::commands::list_customers,
+            customers::commands::create_customer,
+            customers::commands::edit_customer,
+            customers::commands::set_customer_active,
             commands::state,
             commands::login,
             commands::logout,

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Plus, Eye, Pencil, Ban, ShieldCheck } from "lucide-react";
 import { Button } from "../components/Button/Button";
 import { DataTable, type Column } from "../components/DataTable/DataTable";
+import { StatusFilter, matchesStatus, type StatusFilterValue } from "../components/StatusFilter";
 import { errorMessage } from "../common/errorMessage";
 import { api, type User } from "./api";
 import { Editor, operationLabels, type Operation } from "./Forms";
@@ -48,6 +49,7 @@ export default function Users({
   modules: string[];
   refresh: () => void;
 }) {
+  const [status, setStatus] = useState<StatusFilterValue>("active");
   const [data, setData] = useState<User[]>([]);
   const [editor, open] = useState<Selection>();
   const [error, setError] = useState("");
@@ -78,7 +80,16 @@ export default function Users({
       </div>
 
       <DataTable
-        data={data}
+        data={data.filter((user) => matchesStatus(user.active, status))}
+        renderFilter={(reset) => (
+          <StatusFilter
+            value={status}
+            onChange={(value) => {
+              setStatus(value);
+              reset();
+            }}
+          />
+        )}
         columns={columns}
         rowKey={(u) => u.id}
         searchLabel="Buscar usuario"

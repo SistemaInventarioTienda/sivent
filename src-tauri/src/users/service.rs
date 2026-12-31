@@ -1,4 +1,4 @@
-use super::{AppResult, AppState, User, UserData, repository as repo, session};
+use super::{AppResult, AppState, User, UserData, repository as repo};
 use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier, password_hash::SaltString};
 use rand_core::OsRng;
 use rusqlite::Connection;
@@ -54,8 +54,12 @@ pub fn logout(db: &Connection) -> AppResult<()> {
     repo::close(db)
 }
 
+pub(crate) fn session(db: &Connection) -> AppResult<User> {
+    repo::current(db)?.ok_or_else(|| "Inicia sesión de nuevo.".into())
+}
+
 fn authorized(db: &Connection) -> AppResult<i64> {
-    super::require_permission(db, "Usuarios").map_err(super::Error)
+    super::require_permission(db, "Usuarios").map_err(crate::operation::Error)
 }
 
 pub fn list(db: &Connection) -> AppResult<Vec<User>> {

@@ -2,6 +2,8 @@ pub mod commands;
 mod repository;
 pub use repository::restore;
 mod service;
+use crate::operation::AppResult;
+pub(crate) use service::session;
 
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
@@ -33,40 +35,8 @@ pub struct AppState {
     pub account: Option<User>,
     pub modules: Vec<String>,
 }
-
-#[derive(Debug)]
-pub struct Error(String);
-impl From<&str> for Error {
-    fn from(s: &str) -> Self {
-        Self(s.into())
-    }
-}
-impl From<rusqlite::Error> for Error {
-    fn from(e: rusqlite::Error) -> Self {
-        if let rusqlite::Error::SqliteFailure(_, Some(m)) = &e
-            && let Some(field) = m.strip_prefix("UNIQUE constraint failed: users.")
-        {
-            let label = match field {
-                "identification" => "cédula",
-                "email" => "correo",
-                "phone" => "teléfono",
-                "username" => "usuario",
-                _ => "dato",
-            };
-            return Self(format!("Ya existe una cuenta con ese dato ({label})."));
-        }
-        Self("No se pudo completar la operación en la base de datos.".into())
-    }
-}
-type AppResult<T> = Result<T, Error>;
-
-fn session(db: &Connection) -> AppResult<User> {
-    repository::current(db)?.ok_or_else(|| "Inicia sesión de nuevo.".into())
-}
-
 pub(crate) fn require_permission(db: &Connection, module: &str) -> Result<i64, String> {
     let user = session(db).map_err(|error| error.0)?;
-
     if !user
         .permissions
         .iter()
@@ -77,6 +47,5 @@ pub(crate) fn require_permission(db: &Connection, module: &str) -> Result<i64, S
             module.to_lowercase()
         ));
     }
-
     Ok(user.id)
 }

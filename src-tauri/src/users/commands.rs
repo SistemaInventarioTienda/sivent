@@ -1,15 +1,7 @@
-use super::{AppResult, AppState, User, UserData, service};
+use super::{AppState, User, UserData, service};
 use crate::Database;
-use rusqlite::Connection;
+use crate::operation::execute;
 use tauri::State;
-
-fn execute<T>(
-    state: State<'_, Database>,
-    f: impl FnOnce(&Connection) -> AppResult<T>,
-) -> Result<T, String> {
-    let db = state.0.lock().map_err(|_| "Base de datos no disponible.")?;
-    f(&db).map_err(|e| e.0)
-}
 
 #[tauri::command]
 pub fn state(state: State<'_, Database>) -> Result<AppState, String> {

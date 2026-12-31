@@ -257,3 +257,21 @@ it("edits a subcategory without collapsing its parent category", async () => {
     },
   });
 });
+
+it("filters categories by active status while preserving the name search", async () => {
+  mockCatalog([food, { ...drinks, active: false }]);
+  render(<Categories />);
+  expect(await screen.findByText("Alimentos")).toBeInTheDocument();
+  const filter = screen.getByLabelText("Estado");
+  expect(filter).toHaveValue("active");
+  expect(screen.queryByText("Bebidas")).toBeNull();
+  fireEvent.change(filter, { target: { value: "inactive" } });
+  expect(screen.queryByText("Alimentos")).toBeNull();
+  expect(screen.getByText("Bebidas")).toBeInTheDocument();
+  fireEvent.change(filter, { target: { value: "all" } });
+  expect(screen.getByText("Alimentos")).toBeInTheDocument();
+  expect(screen.getByText("Bebidas")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Buscar categoría"), { target: { value: "bebidas" } });
+  expect(screen.queryByText("Alimentos")).toBeNull();
+  expect(screen.getByText("Bebidas")).toBeInTheDocument();
+});

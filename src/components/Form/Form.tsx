@@ -7,12 +7,14 @@ export function Form({
   children,
   onSave,
   onCancel,
+  noValidate,
   onError,
   buttonText = "Guardar",
 }: {
   children: ReactNode;
   onSave?: Action;
   onCancel?: () => void;
+  noValidate?: boolean;
   onError?: (message: string) => void;
   buttonText?: string;
 }) {
@@ -20,6 +22,7 @@ export function Form({
   const [busy, setBusy] = useState(false);
   return (
     <form
+      noValidate={noValidate}
       onSubmit={async (e) => {
         e.preventDefault();
         if (!onSave || busy) return;
