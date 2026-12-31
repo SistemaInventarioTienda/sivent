@@ -1,21 +1,15 @@
 import { useState, useEffect, useCallback } from "react";
-import {
-  House,
-  Users as UsersIcon,
-  LogOut,
-  ShoppingBag,
-  Menu,
-  UserCircle,
-  KeyRound,
-} from "lucide-react";
-import { Modal } from "./components/Modal";
-import { Button } from "./components/Button";
+import { Menu, UserCircle, KeyRound } from "lucide-react";
+import { Modal } from "./components/Modal/Modal";
+import { Button } from "./components/Button/Button";
+import { Sidebar, canAccessPage, type SidebarPage } from "./components/Sidebar";
 import { errorMessage } from "./common/errorMessage";
 import { formatIdentification } from "./users/formatIdentification";
 import { api, type AppState } from "./users/api";
 import { Login, ChangePassword } from "./users/Forms";
 import { UserForm } from "./users/UserForm";
 import Users from "./users/Users";
+import Categories from "./categories/Categories";
 import "@fontsource/poppins/latin-400.css";
 import "@fontsource/poppins/latin-600.css";
 import "@fontsource/poppins/latin-700.css";
@@ -25,7 +19,7 @@ import "./users/Users.css";
 export default function App() {
   const [state, setState] = useState<AppState>();
   const [error, setError] = useState("");
-  const [list, show] = useState(false);
+  const [activePage, setActivePage] = useState<SidebarPage>("home");
   const [profile, open] = useState<"profile" | "password" | null>(null);
   const [compact, toggleCompact] = useState(window.innerWidth < 1000);
   const refresh = useCallback(() => {
@@ -72,54 +66,37 @@ export default function App() {
     return (
       <Login
         onLogin={(s) => {
-          show(false);
+          setActivePage("home");
           open(null);
           setState(s);
         }}
       />
     );
-  const authorized = u.permissions.includes("Usuarios");
+  const currentPage = canAccessPage(activePage, u.permissions) ? activePage : "home";
+
   return (
     <div className={compact ? "application compact" : "application"}>
-      <aside>
-        <strong>
-          <ShoppingBag />
-          <span>SIVENT</span>
-        </strong>
-        <Button aria-label="Inicio" title="Inicio" aria-current={!list} onClick={() => show(false)}>
-          <House />
-          <span>Inicio</span>
-        </Button>
-        {authorized && (
-          <Button
-            aria-label="Usuarios"
-            title="Usuarios"
-            aria-current={list}
-            onClick={() => show(true)}
-          >
-            <UsersIcon />
-            <span>Usuarios</span>
-          </Button>
-        )}
-        <Button
-          aria-label="Cerrar sesión"
-          title="Cerrar sesión"
-          onClick={async () => {
-            try {
-              await api.logout();
-              setState({ account: null, initial: false, modules: [] });
-            } catch (e) {
-              setError(errorMessage(e));
-            }
-          }}
-        >
-          <LogOut />
-          <span>Cerrar sesión</span>
-        </Button>
-      </aside>
+      <Sidebar
+        activePage={currentPage}
+        permissions={u.permissions}
+        onNavigate={setActivePage}
+        onLogout={async () => {
+          try {
+            await api.logout();
+            setState({ account: null, initial: false, modules: [] });
+          } catch (e) {
+            setError(errorMessage(e));
+          }
+        }}
+      />
       <div className="main-content">
         <header>
-          <Button aria-label="Alternar menú" onClick={() => toggleCompact(!compact)}>
+          <Button
+            aria-label="Alternar menú"
+            aria-expanded={!compact}
+            aria-controls="app-sidebar"
+            onClick={() => toggleCompact((previous) => !previous)}
+          >
             <Menu />
           </Button>
           <Button variant="icon" onClick={() => open("profile")}>
@@ -128,7 +105,11 @@ export default function App() {
           </Button>
         </header>
         <main>
-          {list && authorized && <Users account={u} modules={state.modules} refresh={refresh} />}
+          {currentPage === "users" && (
+            <Users account={u} modules={state.modules} refresh={refresh} />
+          )}
+
+          {currentPage === "categories" && <Categories />}
         </main>
       </div>
       {profile === "profile" && (

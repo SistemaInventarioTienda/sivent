@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Plus, Eye, Pencil, Trash2, ShieldCheck } from "lucide-react";
-import { Button } from "../components/Button";
-import { DataTable, type Column } from "../components/DataTable";
+import { Plus, Eye, Pencil, Ban, ShieldCheck } from "lucide-react";
+import { Button } from "../components/Button/Button";
+import { DataTable, type Column } from "../components/DataTable/DataTable";
 import { errorMessage } from "../common/errorMessage";
 import { api, type User } from "./api";
 import { Editor, operationLabels, type Operation } from "./Forms";
@@ -85,25 +85,26 @@ export default function Users({
         matches={matchesUser}
         emptyMessage="No se encontraron usuarios."
         error={error}
-        actions={(u) =>
+        renderActions={(u) =>
           (
             [
               ["view", Eye, true],
               ["edit", Pencil, u.id !== 1 || account.id === 1],
               ["permissions", ShieldCheck, u.id !== 1 && u.id !== account.id],
-              ["deactivate", Trash2, u.active && u.id !== 1 && u.id !== account.id],
+              ["deactivate", Ban, u.active && u.id !== 1 && u.id !== account.id],
             ] as const
           ).map(
             ([action, Icon, visible]) =>
               visible && (
                 <Button
                   variant="icon"
+                  className={`table-action table-action--${action}`}
                   key={action}
                   title={operationLabels[action]}
                   aria-label={operationLabels[action] + " " + u.username}
                   onClick={() => open({ action, u })}
                 >
-                  <Icon size={18} />
+                  <Icon size={17} aria-hidden="true" />
                 </Button>
               ),
           )

@@ -8,12 +8,16 @@ use tauri::Manager;
 /// Shared SQLite connection protected by a mutex.
 pub struct Database(pub Mutex<rusqlite::Connection>);
 
+mod categories;
 mod hacienda;
 mod users;
+
+use categories::commands as category_commands;
 use users::commands;
 const MIGRATIONS: &[&str] = &[
     include_str!("db/001_users.sql"),
     include_str!("db/002_english_schema.sql"),
+    include_str!("db/003_categories.sql"),
 ];
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -38,7 +42,13 @@ pub fn run() {
             commands::edit,
             commands::permissions,
             commands::change_password,
-            hacienda::lookup_identification
+            hacienda::lookup_identification,
+            category_commands::list_categories,
+            category_commands::create_category,
+            category_commands::edit_category,
+            category_commands::list_subcategories,
+            category_commands::create_subcategory,
+            category_commands::edit_subcategory
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

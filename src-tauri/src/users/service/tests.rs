@@ -144,3 +144,39 @@ fn password_and_expiration() {
     db.execute("UPDATE session SET expires_at=0", []).unwrap();
     assert!(list(&db).is_err());
 }
+
+#[test]
+fn shared_module_permissions() {
+    let db = base();
+
+    assert!(crate::users::require_permission(&db, "Categorías").is_err());
+
+    create(&db, data(1), "prueba", true).unwrap();
+    login(&db, "ana1", "prueba", false).unwrap();
+
+    assert_eq!(
+        crate::users::require_permission(&db, "Categorías").unwrap(),
+        1
+    );
+
+    create(&db, data(2), "prueba", false).unwrap();
+    login(&db, "ana2", "prueba", false).unwrap();
+
+    assert!(crate::users::require_permission(&db, "Categorías").is_err());
+
+    login(&db, "ana1", "prueba", false).unwrap();
+    permissions(&db, 2, vec!["Categorías".into()]).unwrap();
+
+    login(&db, "ana2", "prueba", false).unwrap();
+
+    assert_eq!(
+        crate::users::require_permission(&db, "Categorías").unwrap(),
+        2
+    );
+
+    assert!(crate::users::require_permission(&db, "Usuarios").is_err());
+
+    logout(&db).unwrap();
+
+    assert!(crate::users::require_permission(&db, "Categorías").is_err());
+}

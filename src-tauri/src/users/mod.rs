@@ -3,6 +3,7 @@ mod repository;
 pub use repository::restore;
 mod service;
 
+use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize, Serialize)]
@@ -58,3 +59,24 @@ impl From<rusqlite::Error> for Error {
     }
 }
 type AppResult<T> = Result<T, Error>;
+
+fn session(db: &Connection) -> AppResult<User> {
+    repository::current(db)?.ok_or_else(|| "Inicia sesión de nuevo.".into())
+}
+
+pub(crate) fn require_permission(db: &Connection, module: &str) -> Result<i64, String> {
+    let user = session(db).map_err(|error| error.0)?;
+
+    if !user
+        .permissions
+        .iter()
+        .any(|permission| permission == module)
+    {
+        return Err(format!(
+            "Sin permiso para administrar {}.",
+            module.to_lowercase()
+        ));
+    }
+
+    Ok(user.id)
+}

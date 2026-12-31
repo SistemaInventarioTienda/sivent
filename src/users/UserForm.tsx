@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { api, type User } from "./api";
 import { splitName, useHaciendaLookup } from "../common/hacienda";
-import { Form, type Action } from "../components/Form";
-import { TextField, SelectField } from "../components/Fields";
+import { Form, type Action } from "../components/Form/Form";
+import { TextField, SelectField } from "../components/Fields/Fields";
 import { NewPasswords, newPassword } from "./Passwords";
 import { formatIdentification } from "./formatIdentification";
 
