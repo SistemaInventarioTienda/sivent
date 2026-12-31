@@ -14,11 +14,7 @@ mod users;
 
 use categories::commands as category_commands;
 use users::commands;
-const MIGRATIONS: &[&str] = &[
-    include_str!("db/001_users.sql"),
-    include_str!("db/002_english_schema.sql"),
-    include_str!("db/003_categories.sql"),
-];
+include!(concat!(env!("OUT_DIR"), "/migrations.rs"));
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {

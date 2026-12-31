@@ -25,6 +25,21 @@ pnpm install
 pnpm tauri dev
 ```
 
+## Migraciones de base de datos
+
+Crea una migración con `pnpm migration:create nombre_descriptivo` y escribe el SQL
+en el archivo generado en `src-tauri/src/db`. El nombre incluye fecha UTC y un
+identificador aleatorio; la aplicación descubre las migraciones al compilar y
+registra cada archivo aplicado por su nombre. No renombres ni modifiques una
+migración ya compartida: crea otra para cualquier cambio. Las migraciones se
+aplican en orden de nombre, pero las pendientes tambi?n se aplican al cambiar
+de rama. Evita dependencias entre migraciones creadas en ramas independientes.
+
+Las bases creadas con el sistema anterior requieren reiniciarse: cierra la
+aplicación y respalda o elimina su archivo local `sivent.db` (y los archivos
+`sivent.db-wal` y `sivent.db-shm` asociados). La aplicación creará una base nueva.
+Esto elimina los datos de esa base.
+
 ## Calidad (debe pasar antes de todo PR)
 
 ```bash
