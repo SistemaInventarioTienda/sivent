@@ -39,6 +39,10 @@ function change(label: string, value: string) {
 
 it("filters active customers and finds secondary phones and accented names", async () => {
   await open();
+  expect(screen.getByRole("region", { name: "Clientes" })).toHaveClass("page");
+  expect(screen.getByLabelText("Ver Ana Díaz Mora")).toHaveClass("table-action--view");
+  expect(screen.getByLabelText("Editar Ana Díaz Mora")).toHaveClass("table-action--edit");
+  expect(screen.getByLabelText("Desactivar Ana Díaz Mora")).toHaveClass("table-action--deactivate");
   expect(screen.queryByText("Juan Díaz Mora")).toBeNull();
   expect(screen.queryByText("Cariari")).toBeNull();
   change("Estado", "all");
