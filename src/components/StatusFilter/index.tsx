@@ -1,4 +1,5 @@
-import { SelectField } from "../Fields";
+import { ChevronDown, ListFilter } from "lucide-react";
+import "./StatusFilter.css";
 
 export type StatusFilterValue = "active" | "inactive" | "all";
 
@@ -14,14 +15,22 @@ export function StatusFilter({
   onChange: (value: StatusFilterValue) => void;
 }) {
   return (
-    <SelectField
-      label="Estado "
-      value={value}
-      onChange={(event) => onChange(event.target.value as StatusFilterValue)}
-    >
-      <option value="active">Activos</option>
-      <option value="inactive">Inactivos</option>
-      <option value="all">Todos</option>
-    </SelectField>
+    <label className="status-filter">
+      <span className="status-filter-label">
+        <ListFilter size={16} aria-hidden="true" />
+        Estado
+      </span>
+      <span className="status-filter-control">
+        <select
+          value={value}
+          onChange={(event) => onChange(event.target.value as StatusFilterValue)}
+        >
+          <option value="active">Activos</option>
+          <option value="inactive">Inactivos</option>
+          <option value="all">Todos</option>
+        </select>
+        <ChevronDown size={16} aria-hidden="true" />
+      </span>
+    </label>
   );
 }

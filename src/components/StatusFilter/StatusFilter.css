@@ -1,0 +1,59 @@
+.status-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.status-filter-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-filter-label svg {
+  color: var(--navy);
+}
+
+.status-filter-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.row .status-filter select {
+  min-width: 132px;
+  height: 38px;
+  padding: 8px 36px 8px 12px;
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.row .status-filter select:hover {
+  border-color: var(--navy);
+  background: var(--surface-muted);
+}
+
+.status-filter-control > svg {
+  position: absolute;
+  right: 12px;
+  color: var(--navy);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row .status-filter select {
+    transition: none;
+  }
+}
