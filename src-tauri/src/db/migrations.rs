@@ -1,38 +1,36 @@
-//! Runner de migrations basado en `PRAGMA user_version` (decisión B, 2026-12-28).
-//!
-//! Cada migración es un script SQL; su posición en la lista (1-based) es la
-//! versión que deja en la BD. Se aplican en orden, una sola vez, cada una en
-//! su propia transacción: si falla, se revierte y la versión no avanza.
-
+//! Aplica migraciones identificadas por su nombre de archivo.
+use super::error::DbError;
 use rusqlite::Connection;
 
-use super::error::DbError;
-
-/// Versión de esquema que deja la lista de migrations de la app.
-pub fn version_del_codigo(migrations: &[&str]) -> u32 {
-    migrations.len() as u32
-}
-
-/// Aplica las migrations pendientes sobre `conn`.
-///
-/// La lista se recibe como parámetro para poder testear con fixtures; la app
-/// pasa sus scripts reales (hoy `&[]`; en U2, `include_str!("001_users.sql")`).
-pub fn ejecutar(conn: &mut Connection, migrations: &[&str]) -> Result<(), DbError> {
-    let actual: u32 = conn.pragma_query_value(None, "user_version", |f| f.get(0))?;
-    let del_codigo = version_del_codigo(migrations);
-    if actual > del_codigo {
-        return Err(DbError::BdMasNueva {
-            archivo: actual,
-            codigo: del_codigo,
-        });
+/// Cada migración y su registro se confirman en una sola transacción.
+pub fn ejecutar(conn: &mut Connection, migrations: &[(&str, &str)]) -> Result<(), DbError> {
+    let existe: bool = conn.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '_migrations')",
+        [],
+        |row| row.get(0),
+    )?;
+    if !existe {
+        let version: u32 = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
+        if version != 0 {
+            return Err(DbError::BdAnterior);
+        }
+        conn.execute_batch("CREATE TABLE _migrations (id TEXT PRIMARY KEY NOT NULL);")?;
     }
-    for (indice, sql) in migrations.iter().enumerate().skip(actual as usize) {
-        let version = (indice + 1) as u32;
-        let tx = conn.transaction()?;
-        tx.execute_batch(sql)
-            .map_err(|fuente| DbError::Migracion { version, fuente })?;
-        tx.pragma_update(None, "user_version", version)?;
-        tx.commit()?;
+    for &(id, sql) in migrations {
+        let aplicada: bool = conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM _migrations WHERE id = ?1)",
+            [id],
+            |row| row.get(0),
+        )?;
+        if !aplicada {
+            let tx = conn.transaction()?;
+            tx.execute_batch(sql).map_err(|fuente| DbError::Migracion {
+                version: id.to_owned(),
+                fuente,
+            })?;
+            tx.execute("INSERT INTO _migrations (id) VALUES (?1)", [id])?;
+            tx.commit()?;
+        }
     }
     Ok(())
 }
@@ -42,78 +40,37 @@ mod tests {
     use super::*;
     use crate::db::connection::abrir_en_memoria;
 
-    const M1: &str = "CREATE TABLE alpha (id INTEGER PRIMARY KEY);";
-    const M2: &str = "CREATE TABLE beta (id INTEGER PRIMARY KEY);";
-
-    fn version(conn: &Connection) -> u32 {
-        conn.pragma_query_value(None, "user_version", |f| f.get(0))
-            .unwrap()
-    }
-
-    fn existe_tabla(conn: &Connection, nombre: &str) -> bool {
-        conn.query_row(
-            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?1",
-            [nombre],
-            |f| f.get::<_, i64>(0),
-        )
-        .unwrap()
-            > 0
+    #[test]
+    fn aplica_migraciones_de_ramas_diferentes_sin_repetirlas() {
+        let mut db = abrir_en_memoria().unwrap();
+        let a = ("20260101_a.sql", "CREATE TABLE a (id INTEGER);");
+        let b = ("20260102_b.sql", "CREATE TABLE b (id INTEGER);");
+        ejecutar(&mut db, &[a]).unwrap();
+        ejecutar(&mut db, &[b]).unwrap();
+        ejecutar(&mut db, &[a, b]).unwrap();
+        let total: i64 = db
+            .query_row("SELECT count(*) FROM _migrations", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(total, 2);
     }
 
     #[test]
-    fn bd_fresca_aplica_todo() {
-        let mut conn = abrir_en_memoria().unwrap();
-        ejecutar(&mut conn, &[M1, M2]).unwrap();
-        assert_eq!(version(&conn), 2);
-        assert!(existe_tabla(&conn, "alpha"));
-        assert!(existe_tabla(&conn, "beta"));
+    fn revierte_migracion_fallida_y_permite_reintentar() {
+        let mut db = abrir_en_memoria().unwrap();
+        assert!(
+            ejecutar(
+                &mut db,
+                &[("bad", "CREATE TABLE x (id INTEGER); INVALID SQL;")]
+            )
+            .is_err()
+        );
+        ejecutar(&mut db, &[("bad", "CREATE TABLE x (id INTEGER);")]).unwrap();
     }
 
     #[test]
-    fn segunda_pasada_no_cambia_nada() {
-        let mut conn = abrir_en_memoria().unwrap();
-        ejecutar(&mut conn, &[M1, M2]).unwrap();
-        ejecutar(&mut conn, &[M1, M2]).unwrap();
-        assert_eq!(version(&conn), 2);
-    }
-
-    #[test]
-    fn reanuda_desde_version_intermedia() {
-        let mut conn = abrir_en_memoria().unwrap();
-        ejecutar(&mut conn, &[M1]).unwrap();
-        ejecutar(&mut conn, &[M1, M2]).unwrap();
-        assert_eq!(version(&conn), 2);
-        assert!(existe_tabla(&conn, "beta"));
-    }
-
-    #[test]
-    fn migracion_invalida_revierte_y_no_avanza() {
-        let mut conn = abrir_en_memoria().unwrap();
-        let mala = "CREATE TABLE gamma (id INTEGER PRIMARY KEY); ESTO NO ES SQL;";
-        let err = ejecutar(&mut conn, &[M1, mala]).unwrap_err();
-        assert!(matches!(err, DbError::Migracion { version: 2, .. }));
-        assert_eq!(version(&conn), 1);
-        assert!(!existe_tabla(&conn, "gamma"));
-    }
-
-    #[test]
-    fn bd_mas_nueva_que_el_codigo_es_error() {
-        let mut conn = abrir_en_memoria().unwrap();
-        ejecutar(&mut conn, &[M1, M2]).unwrap();
-        let err = ejecutar(&mut conn, &[M1]).unwrap_err();
-        assert!(matches!(
-            err,
-            DbError::BdMasNueva {
-                archivo: 2,
-                codigo: 1
-            }
-        ));
-    }
-
-    #[test]
-    fn lista_vacia_no_toca_nada() {
-        let mut conn = abrir_en_memoria().unwrap();
-        ejecutar(&mut conn, &[]).unwrap();
-        assert_eq!(version(&conn), 0);
+    fn rechaza_base_antigua() {
+        let mut db = abrir_en_memoria().unwrap();
+        db.pragma_update(None, "user_version", 3).unwrap();
+        assert!(matches!(ejecutar(&mut db, &[]), Err(DbError::BdAnterior)));
     }
 }

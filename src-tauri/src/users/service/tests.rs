@@ -9,12 +9,12 @@ fn base() -> Connection {
 }
 
 #[test]
-fn migrates_existing_users_and_permissions() {
+fn preserves_existing_users_and_permissions_on_restart() {
     let mut db = connection::abrir_en_memoria().unwrap();
-    migrations::ejecutar(&mut db, &crate::MIGRATIONS[..1]).unwrap();
-    db.execute_batch("INSERT INTO usuarios VALUES
+    migrations::ejecutar(&mut db, crate::MIGRATIONS).unwrap();
+    db.execute_batch("INSERT INTO users VALUES
         (1,'123456789','Ana','Díaz','Pérez','ana@example.com','88888888','ana','hash','Administrador',1);
-        INSERT INTO usuario_permiso VALUES (1,'Usuarios');").unwrap();
+        INSERT INTO user_permission VALUES (1,'Usuarios');").unwrap();
     migrations::ejecutar(&mut db, crate::MIGRATIONS).unwrap();
     repo::restore(&db).unwrap();
     let users = repo::find(&db, Some(1)).unwrap();
