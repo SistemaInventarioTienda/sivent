@@ -1,4 +1,4 @@
-use super::{CustomerData, service::*};
+use super::*;
 use crate::{
     MIGRATIONS,
     db::{connection, migrations},

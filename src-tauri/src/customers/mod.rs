@@ -1,8 +1,6 @@
 pub mod commands;
 mod repository;
 mod service;
-#[cfg(test)]
-mod tests;
 
 use serde::{Deserialize, Serialize};
 

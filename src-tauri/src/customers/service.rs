@@ -71,3 +71,6 @@ pub fn save(db: &Connection, id: Option<i64>, mut data: CustomerData) -> AppResu
     }
     repository::save(db, id, &data)
 }
+
+#[cfg(test)]
+mod tests;
