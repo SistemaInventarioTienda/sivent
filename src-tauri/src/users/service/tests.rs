@@ -9,12 +9,12 @@ fn base() -> Connection {
 }
 
 #[test]
-fn migrates_existing_users_and_permissions() {
+fn preserves_existing_users_and_permissions_on_restart() {
     let mut db = connection::abrir_en_memoria().unwrap();
-    migrations::ejecutar(&mut db, &crate::MIGRATIONS[..1]).unwrap();
-    db.execute_batch("INSERT INTO usuarios VALUES
+    migrations::ejecutar(&mut db, crate::MIGRATIONS).unwrap();
+    db.execute_batch("INSERT INTO users VALUES
         (1,'123456789','Ana','Díaz','Pérez','ana@example.com','88888888','ana','hash','Administrador',1);
-        INSERT INTO usuario_permiso VALUES (1,'Usuarios');").unwrap();
+        INSERT INTO user_permission VALUES (1,'Usuarios');").unwrap();
     migrations::ejecutar(&mut db, crate::MIGRATIONS).unwrap();
     repo::restore(&db).unwrap();
     let users = repo::find(&db, Some(1)).unwrap();
@@ -143,4 +143,40 @@ fn password_and_expiration() {
     login(&db, "ana1", "distinta", true).unwrap();
     db.execute("UPDATE session SET expires_at=0", []).unwrap();
     assert!(list(&db).is_err());
+}
+
+#[test]
+fn shared_module_permissions() {
+    let db = base();
+
+    assert!(crate::users::require_permission(&db, "Categorías").is_err());
+
+    create(&db, data(1), "prueba", true).unwrap();
+    login(&db, "ana1", "prueba", false).unwrap();
+
+    assert_eq!(
+        crate::users::require_permission(&db, "Categorías").unwrap(),
+        1
+    );
+
+    create(&db, data(2), "prueba", false).unwrap();
+    login(&db, "ana2", "prueba", false).unwrap();
+
+    assert!(crate::users::require_permission(&db, "Categorías").is_err());
+
+    login(&db, "ana1", "prueba", false).unwrap();
+    permissions(&db, 2, vec!["Categorías".into()]).unwrap();
+
+    login(&db, "ana2", "prueba", false).unwrap();
+
+    assert_eq!(
+        crate::users::require_permission(&db, "Categorías").unwrap(),
+        2
+    );
+
+    assert!(crate::users::require_permission(&db, "Usuarios").is_err());
+
+    logout(&db).unwrap();
+
+    assert!(crate::users::require_permission(&db, "Categorías").is_err());
 }

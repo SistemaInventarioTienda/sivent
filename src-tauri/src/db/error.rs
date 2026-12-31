@@ -11,11 +11,13 @@ pub enum DbError {
     Io(std::io::Error),
     /// Una migración falló; su transacción se revirtió.
     Migracion {
-        version: u32,
+        version: String,
         fuente: rusqlite::Error,
     },
     /// El archivo de BD tiene una versión más nueva que el código.
     BdMasNueva { archivo: u32, codigo: u32 },
+    /// La base utiliza el sistema anterior de migraciones.
+    BdAnterior,
 }
 
 impl fmt::Display for DbError {
@@ -26,6 +28,10 @@ impl fmt::Display for DbError {
             Self::Migracion { version, fuente } => {
                 write!(f, "fallo la migracion {version} (revertida): {fuente}")
             }
+            Self::BdAnterior => write!(
+                f,
+                "La base de desarrollo usa migraciones antiguas; respalda y elimina la base para recrearla."
+            ),
             Self::BdMasNueva { archivo, codigo } => write!(
                 f,
                 "La BD tiene la version {archivo} pero la app solo conoce hasta {codigo}; \
@@ -40,7 +46,7 @@ impl std::error::Error for DbError {
         match self {
             Self::Sqlite(e) | Self::Migracion { fuente: e, .. } => Some(e),
             Self::Io(e) => Some(e),
-            Self::BdMasNueva { .. } => None,
+            Self::BdMasNueva { .. } | Self::BdAnterior => None,
         }
     }
 }

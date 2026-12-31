@@ -118,7 +118,7 @@ export default function Customers() {
               <option value="all">Todos</option>
             </SelectField>
           )}
-          actions={(c) =>
+          renderActions={(c) =>
             (
               [
                 ["view", "Ver", Eye],

@@ -59,11 +59,7 @@ pub(crate) fn session(db: &Connection) -> AppResult<User> {
 }
 
 fn authorized(db: &Connection) -> AppResult<i64> {
-    let u = session(db)?;
-    if !u.permissions.iter().any(|p| p == "Usuarios") {
-        return Err("Sin permiso para administrar usuarios.".into());
-    }
-    Ok(u.id)
+    super::require_permission(db, "Usuarios").map_err(crate::operation::Error)
 }
 
 pub fn list(db: &Connection) -> AppResult<Vec<User>> {

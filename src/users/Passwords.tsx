@@ -1,4 +1,4 @@
-import { PasswordField } from "../components/Fields";
+import { PasswordField } from "../components/Fields/Fields";
 
 export function newPassword(f: FormData) {
   if (f.get("password") !== f.get("confirm")) throw "Las contraseñas no coinciden.";

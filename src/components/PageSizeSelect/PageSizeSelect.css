@@ -1,0 +1,13 @@
+.page-size-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.page-size-select .custom-select-control {
+  min-width: 74px;
+  font-weight: 600;
+}

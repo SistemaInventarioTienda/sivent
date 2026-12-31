@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { errorMessage } from "../common/errorMessage";
-import { Button } from "./Button";
+import { errorMessage } from "../../common/errorMessage";
+import { Button } from "../Button";
 
 export type Action = (f: FormData) => Promise<void>;
 export function Form({
@@ -8,12 +8,14 @@ export function Form({
   onSave,
   onCancel,
   noValidate,
+  onError,
   buttonText = "Guardar",
 }: {
   children: ReactNode;
   onSave?: Action;
   onCancel?: () => void;
   noValidate?: boolean;
+  onError?: (message: string) => void;
   buttonText?: string;
 }) {
   const [error, setError] = useState("");
@@ -29,7 +31,13 @@ export function Form({
         try {
           await onSave(new FormData(e.currentTarget));
         } catch (err) {
-          setError(errorMessage(err));
+          const message = errorMessage(err);
+
+          if (onError) {
+            onError(message);
+          } else {
+            setError(message);
+          }
         } finally {
           setBusy(false);
         }

@@ -86,6 +86,10 @@ it("logs in, shows an empty home, searches users and logs out", async () => {
   expect(screen.getByRole("main")).toBeEmptyDOMElement();
   fireEvent.click(buttonText);
   expect(await screen.findByText("1-2345-6789")).toBeInTheDocument();
+
+  expect(screen.getByRole("button", { name: "Ver ana" })).toHaveClass("table-action--view");
+  expect(screen.getByRole("button", { name: "Editar ana" })).toHaveClass("table-action--edit");
+
   expect(screen.queryByLabelText("Desactivar ana")).toBeNull();
   fireEvent.change(screen.getByLabelText("Buscar usuario"), {
     target: { value: "otro" },
@@ -95,12 +99,79 @@ it("logs in, shows an empty home, searches users and logs out", async () => {
   expect(await screen.findByText("Iniciar Sesión")).toBeInTheDocument();
 });
 
-it("hides Users without permission", async () => {
+it("hides modules without permission", async () => {
   ipc.mockResolvedValueOnce({
     ...session,
     account: { ...account, permissions: [] },
   });
+
   render(<App />);
   await screen.findByRole("button", { name: "Inicio" });
+
   expect(screen.queryByRole("button", { name: "Usuarios" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Categorías" })).toBeNull();
+});
+
+it("opens the categories page when the user has permission", async () => {
+  ipc
+    .mockResolvedValueOnce({
+      ...session,
+      account: { ...account, permissions: ["Categorías"] },
+      modules: ["Categorías"],
+    })
+    .mockResolvedValueOnce([
+      {
+        id: 1,
+        name: "Alimentos",
+        active: true,
+        created_at: 1798646400,
+        updated_at: null,
+      },
+    ])
+    .mockResolvedValueOnce([]);
+
+  render(<App />);
+
+  const categoriesButton = await screen.findByRole("button", { name: "Categorías" });
+
+  expect(screen.queryByRole("button", { name: "Usuarios" })).toBeNull();
+
+  fireEvent.click(categoriesButton);
+
+  expect(await screen.findByRole("heading", { name: "Categorías" })).toBeInTheDocument();
+
+  expect(await screen.findByText("Alimentos")).toBeInTheDocument();
+
+  expect(ipc).toHaveBeenCalledWith("list_categories", {
+    search: null,
+    active: null,
+  });
+
+  expect(ipc).toHaveBeenCalledWith("list_subcategories", {
+    categoryId: null,
+    search: null,
+    active: null,
+  });
+});
+
+it("collapses and expands the sidebar", async () => {
+  ipc.mockResolvedValueOnce(session);
+  render(<App />);
+
+  const toggle = await screen.findByRole("button", { name: "Alternar menú" });
+  const sidebar = screen.getByRole("complementary");
+  const initiallyExpanded = window.innerWidth >= 1000;
+
+  expect(toggle).toHaveAttribute("aria-controls", "app-sidebar");
+  expect(sidebar).toHaveAttribute("id", "app-sidebar");
+  expect(toggle).toHaveAttribute("aria-expanded", String(initiallyExpanded));
+
+  fireEvent.click(toggle);
+
+  expect(toggle).toHaveAttribute("aria-expanded", String(!initiallyExpanded));
+  expect(screen.getByRole("button", { name: "Inicio" })).toBeInTheDocument();
+
+  fireEvent.click(toggle);
+
+  expect(toggle).toHaveAttribute("aria-expanded", String(initiallyExpanded));
 });

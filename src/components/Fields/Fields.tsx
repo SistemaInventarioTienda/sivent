@@ -1,6 +1,6 @@
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { Eye, EyeOff, Lock } from "lucide-react";
-import { Button } from "./Button";
+import { Button } from "../Button";
 
 type InputProps = ComponentProps<"input"> & { label: string };
 

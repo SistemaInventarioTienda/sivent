@@ -1,0 +1,50 @@
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 4px;
+}
+
+.pagination-summary {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.pagination .MuiPagination-ul {
+  gap: 4px;
+}
+
+.pagination .MuiPaginationItem-root {
+  min-width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 13px;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.pagination .MuiPaginationItem-root:hover {
+  background: var(--background);
+}
+
+.pagination .MuiPaginationItem-root.Mui-selected {
+  background: var(--navy);
+  color: var(--surface);
+  font-weight: 600;
+}
+
+.pagination .MuiPaginationItem-root.Mui-selected:hover {
+  background: var(--navy);
+}
+
+.pagination .MuiPaginationItem-root.Mui-disabled {
+  opacity: 0.45;
+}

@@ -34,7 +34,6 @@ button,
 header,
 .row,
 footer,
-aside strong,
 .field,
 .remember {
   display: flex;
@@ -168,6 +167,8 @@ select:focus {
   color: var(--text);
 }
 .grid {
+  --form-control-height: 44px;
+
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
@@ -175,6 +176,7 @@ select:focus {
 }
 .grid label > input:not([type="checkbox"]),
 .grid select {
+  height: var(--form-control-height);
   margin-top: 4px;
 }
 .grid .field {
@@ -190,45 +192,6 @@ footer {
 .application {
   display: flex;
   min-height: 100vh;
-}
-aside {
-  background: var(--navy);
-  color: white;
-  flex: none;
-  width: 280px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px 12px;
-}
-aside strong {
-  height: 48px;
-  justify-content: center;
-  font-size: 22px;
-}
-aside button {
-  background: transparent;
-  color: var(--surface);
-  justify-content: flex-start;
-  padding: 14px;
-  font-size: 16px;
-  gap: 16px;
-}
-aside button:hover,
-aside button[aria-current="true"] {
-  background: #ffffff24;
-}
-aside button:last-child {
-  margin-top: auto;
-}
-.compact aside {
-  width: 100px;
-}
-.compact aside button {
-  justify-content: center;
-}
-.compact aside span {
-  display: none;
 }
 .main-content {
   min-width: 0;
