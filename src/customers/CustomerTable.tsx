@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Eye, Pencil, UserCheck, UserX } from "lucide-react";
 import { Button } from "../components/Button";
 import { DataTable, type Column } from "../components/DataTable";
-import { SelectField } from "../components/Fields";
+import { StatusFilter, matchesStatus, type StatusFilterValue } from "../components/StatusFilter";
 import { formatIdentification } from "../users/formatIdentification";
 import type { Customer } from "./api";
 import { fullName, type Selection } from "./types";
@@ -47,28 +47,23 @@ export function CustomerTable({
   data: Customer[];
   onAction: (selection: Selection) => void;
 }) {
-  const [status, setStatus] = useState("active");
+  const [status, setStatus] = useState<StatusFilterValue>("active");
   return (
     <DataTable
-      data={data.filter((c) => status === "all" || c.active === (status === "active"))}
+      data={data.filter((c) => matchesStatus(c.active, status))}
       columns={columns}
       rowKey={(c) => c.id}
       searchLabel="Buscar cliente"
       matches={matches}
       emptyMessage="No se encontraron clientes. Revisa la búsqueda y el estado."
       renderFilter={(reset) => (
-        <SelectField
-          label="Estado "
+        <StatusFilter
           value={status}
-          onChange={(e) => {
-            setStatus(e.target.value);
+          onChange={(value) => {
+            setStatus(value);
             reset();
           }}
-        >
-          <option value="active">Activos</option>
-          <option value="inactive">Inactivos</option>
-          <option value="all">Todos</option>
-        </SelectField>
+        />
       )}
       renderActions={(c) =>
         (

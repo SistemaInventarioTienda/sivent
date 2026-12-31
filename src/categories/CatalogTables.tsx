@@ -1,7 +1,8 @@
-import type { Key } from "react";
+import { useState, type Key } from "react";
 import { Plus, Pencil, Ban, CircleCheck, type LucideIcon } from "lucide-react";
 import { Button } from "../components/Button";
 import { DataTable, type Column } from "../components/DataTable";
+import { StatusFilter, matchesStatus, type StatusFilterValue } from "../components/StatusFilter";
 import type { Category, Subcategory, CatalogOperation } from "./types";
 
 function Status({ active }: { active: boolean }) {
@@ -128,9 +129,19 @@ export function CategoryTable({
   onSubcategoryAction: (action: CatalogOperation, subcategory: Subcategory) => void;
   onAddSubcategory: (category: Category) => void;
 }) {
+  const [status, setStatus] = useState<StatusFilterValue>("active");
   return (
     <DataTable
-      data={data}
+      data={data.filter((category) => matchesStatus(category.active, status))}
+      renderFilter={(reset) => (
+        <StatusFilter
+          value={status}
+          onChange={(value) => {
+            setStatus(value);
+            reset();
+          }}
+        />
+      )}
       columns={categoryColumns}
       rowKey={(category) => category.id}
       searchLabel="Buscar categoría"
