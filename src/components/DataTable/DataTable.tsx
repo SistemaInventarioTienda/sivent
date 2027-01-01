@@ -52,7 +52,10 @@ export function DataTable<T>({
   const rows = data.filter((row) => matches(row, term));
   if (sort)
     rows.sort(
-      (a, b) => String(a[sort.field]).localeCompare(String(b[sort.field]), "es") * sort.direction,
+      (a, b) =>
+        String(a[sort.field]).localeCompare(String(b[sort.field]), "es", {
+          numeric: typeof a[sort.field] === "number",
+        }) * sort.direction,
     );
   const total = Math.max(1, Math.ceil(rows.length / pageSize));
   const current = Math.min(total, page);

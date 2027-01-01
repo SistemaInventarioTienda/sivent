@@ -60,6 +60,7 @@ impl From<rusqlite::Error> for Error {
                 "UNIQUE constraint failed: subcategories.name_key" => {
                     "Ya existe una subcategoría con ese nombre."
                 }
+                "active_products" => "No puedes desactivar una subcategoría con productos activos.",
                 "active_subcategories" => {
                     "No puedes desactivar una categoría con subcategorías activas."
                 }

@@ -12,6 +12,7 @@ mod categories;
 mod customers;
 mod hacienda;
 mod operation;
+mod products;
 mod users;
 
 use categories::commands as category_commands;
@@ -36,6 +37,12 @@ pub fn run() {
             customers::commands::create_customer,
             customers::commands::edit_customer,
             customers::commands::set_customer_active,
+            products::commands::list_products,
+            products::commands::product_image,
+            products::commands::create_product,
+            products::commands::edit_product,
+            products::commands::set_product_active,
+            products::commands::generate_barcode,
             commands::state,
             commands::login,
             commands::logout,

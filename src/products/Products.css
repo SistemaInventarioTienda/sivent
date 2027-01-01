@@ -1,0 +1,130 @@
+.products .table-toolbar-controls {
+  gap: 12px;
+  max-width: 100%;
+}
+.products .custom-select-field {
+  max-width: min(215px, 100%);
+}
+.products td {
+  font-variant-numeric: tabular-nums;
+}
+.product-cell {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 110px;
+  max-width: 230px;
+}
+.product-cell small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.product-wide {
+  grid-column: 1/-1;
+}
+.product-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  resize: vertical;
+  font: inherit;
+  background: var(--background);
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.product-code,
+.product-image {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+}
+.product-code button {
+  height: 44px;
+  padding: 8px;
+  color: var(--accent);
+}
+.product-image {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.product-image img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.product-image label {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .grid.product-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.products {
+  container-type: inline-size;
+}
+.products .product-cell .compact-class {
+  display: none;
+}
+.products .table-toolbar.row > .field {
+  max-width: none;
+}
+.products .table-toolbar-controls {
+  margin-left: 0;
+}
+.product-image label {
+  position: relative;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.product-image label span {
+  display: inline-block;
+  background: var(--background);
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: var(--navy);
+  font-size: 14px;
+  margin-right: 6px;
+}
+.product-image label:focus-within span {
+  outline: 2px solid var(--focus);
+}
+.product-image input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.product-image input::file-selector-button {
+  cursor: pointer;
+}
+@container (max-width: 800px) {
+  .products .product-cell .compact-class {
+    display: block;
+  }
+  .products tr > :nth-child(2) {
+    display: none;
+  }
+  .products .table-container th .sort-button {
+    padding: 3px;
+    gap: 3px;
+  }
+  .products td,
+  .products th {
+    padding: 9px 5px;
+  }
+  .products .table-toolbar-controls {
+    justify-content: flex-start;
+  }
+}
+@media (max-height: 660px) {
+  .grid.product-form {
+    row-gap: 10px;
+  }
+}

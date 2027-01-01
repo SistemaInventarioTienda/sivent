@@ -10,6 +10,7 @@ import { Login, ChangePassword } from "./users/Forms";
 import { UserForm } from "./users/UserForm";
 import Users from "./users/Users";
 import Customers from "./customers/Customers";
+import Products from "./products/Products";
 import Categories from "./categories/Categories";
 import "@fontsource/poppins/latin-400.css";
 import "@fontsource/poppins/latin-600.css";
@@ -110,6 +111,7 @@ export default function App() {
             <Users account={u} modules={state.modules} refresh={refresh} />
           )}
 
+          {currentPage === "products" && <Products />}
           {currentPage === "categories" && <Categories />}
           {currentPage === "customers" && <Customers />}
         </main>
