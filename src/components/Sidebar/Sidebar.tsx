@@ -1,4 +1,4 @@
-import { House, Users, Tags, Contact, LogOut, ShoppingBag } from "lucide-react";
+import { House, Package, Users, Tags, Contact, LogOut, ShoppingBag } from "lucide-react";
 import { Button } from "../Button";
 import "./Sidebar.css";
 
@@ -20,6 +20,12 @@ const navigationItems = [
     label: "Clientes",
     Icon: Contact,
     permission: "Clientes",
+  },
+  {
+    page: "products",
+    label: "Productos",
+    Icon: Package,
+    permission: "Productos",
   },
   {
     page: "categories",
